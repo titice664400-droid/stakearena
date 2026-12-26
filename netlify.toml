@@ -1,0 +1,12 @@
+# Netlify settings for StakeArena.
+# The game server runs as a Netlify Server (long-lived Node.js server with WebSockets).
+# No publish folder: the server sends the pages itself, so code and data stay private.
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[server]
+  # Frankfurt is the closest Netlify Server region to Uganda.
+  region = "fra"
+  # Page files the server reads at run time. They are added to the server bundle.
+  includedFiles = ["index.html", "admin.html", "fonts.css", "*.woff2"]

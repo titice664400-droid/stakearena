@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StakeArena · Mobile Money Support</title>
+<link rel="stylesheet" href="/fonts.css"/>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif; color:#f3ecdb;
+    background:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.014) 0 2px,transparent 2px 7px),
+      radial-gradient(ellipse 120% 70% at 50% -10%,#134a3f 0%,#0b2f28 45%,#08211c 100%) fixed;
+    background-color:#08211c; min-height:100vh; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;
+    padding-bottom:14px; border-bottom:3px double rgba(232,190,112,.42); }
+  h1 { font-family:"Fraunces",Georgia,serif; font-size:26px; font-weight:700; margin:0; letter-spacing:-.3px; color:#f7eedc; }
+  h2 { font-family:"Fraunces",Georgia,serif; font-size:18px; font-weight:600; margin:0 0 10px; display:flex; align-items:center; gap:10px; }
+  h2::before { content:""; width:9px; height:9px; border-radius:50%; flex:none;
+    background:radial-gradient(circle at 35% 30%,#fbe3a8,#c9923a 65%,#8a611f); box-shadow:0 1px 2px rgba(0,0,0,.55); }
+  .card { background:linear-gradient(180deg,#134136 0%,#0d3129 100%); border:1px solid rgba(232,190,112,.2); border-radius:8px; padding:16px; margin-bottom:14px;
+    box-shadow:0 10px 30px rgba(2,12,10,.35),inset 0 1px 0 rgba(255,255,255,.06); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  input, button { font:inherit; border-radius:6px; padding:9px 11px; }
+  input { background:#0a2620; border:1px solid rgba(232,190,112,.22); color:#f3ecdb; flex:1; min-width:130px; }
+  input:focus { outline:none; border-color:#e8b95c; box-shadow:0 0 0 3px rgba(232,185,92,.15); }
+  button { background:linear-gradient(180deg,#f2cc7f 0%,#d29d46 55%,#bf8836 100%); border:1px solid #8a611f; color:#221606; font-weight:700; cursor:pointer;
+    box-shadow:0 2px 0 #7d5a22,0 4px 10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.45); }
+  button:hover { filter:brightness(1.05); }
+  button.secondary { background:rgba(243,236,219,.06); color:#f3ecdb; border:1px solid rgba(232,190,112,.28); box-shadow:none; }
+  button.danger { background:#8a2f26; border:1px solid #5c1d17; color:#fbe0d8; box-shadow:none; }
+  button:disabled { opacity:.45; cursor:default; }
+  .muted { color:#a9c4b8; font-size:13px; }
+  .item { border-top:1px solid rgba(232,190,112,.16); padding:12px 0; }
+  .item:first-child { border-top:0; }
+  .item .head { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+  .tag.review { background:#7a2f1c; color:#ffe0c2; }
+  .tag.unknown { background:#6b4e12; color:#fbe9a8; }
+  .tag.pending { background:#1f3d5c; color:#cfe3fa; }
+  .mono { font-family:"DM Sans",system-ui,sans-serif; font-variant-numeric:tabular-nums; font-size:12px; word-break:break-all; }
+  .actions { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  #status { min-height: 20px; font-size:13px; color:#e8b95c; }
+  a { color:#e8b95c; }
+  :focus-visible { outline:2px solid #e8b95c; outline-offset:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Mobile Money Support</h1>
+    <a href="/" class="muted">Back to app</a>
+  </header>
+  <div class="card">
+    <div class="row">
+      <input id="adminKey" type="password" placeholder="Admin key" autocomplete="off"/>
+      <button onclick="loadAll()">Load</button>
+      <span id="status"></span>
+    </div>
+    <p class="muted" style="margin:8px 0 0">Admins only. Read each payment in the Flutterwave dashboard before you mark it paid or failed. "Mark failed and return coins" returns the held coins to the user.</p>
+  </div>
+  <div class="card">
+    <h2>Deposits that need a check</h2>
+    <div id="deposits" class="muted">Enter the admin key and press Load.</div>
+  </div>
+  <div class="card">
+    <h2>Withdrawals that need a check</h2>
+    <div id="withdrawals" class="muted">Enter the admin key and press Load.</div>
+  </div>
+  <div class="card">
+    <h2>Allow a phone number for a user</h2>
+    <p class="muted" style="margin:0 0 8px">Use this when a phone number is blocked because too many accounts use it. Type the username and the phone number.</p>
+    <div class="row">
+      <input id="allowUsername" placeholder="Username"/>
+      <input id="allowPhone" type="tel" placeholder="07XXXXXXXX" maxlength="15"/>
+      <button onclick="allowPhone()">Allow phone</button>
+    </div>
+    <div id="allowedPhones" style="margin-top:10px"></div>
+  </div>
+</div>
+<script>
+let adminKey='';
+try{adminKey=sessionStorage.getItem('sa_admin_key')||''}catch(e){}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(n){return String(Math.floor(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function fmtDate(sec){if(!sec)return '-';const d=new Date(sec*1000);return isNaN(d.getTime())?'-':d.toLocaleString()}
+function phoneText(p){const s=String(p||'');return /^256[37]\d{8}$/.test(s)?'0'+s.slice(3):s}
+function setStatus(t){document.getElementById('status').textContent=t||''}
+function headers(json){const h={'x-admin-key':adminKey};if(json)h['Content-Type']='application/json';return h}
+function tagClass(s){return s==='review'?'review':(s==='unknown'?'unknown':'pending')}
+function itemHtml(it){
+  const isDep=it.type==='deposit';
+  const title=isDep?('Deposit +'+it.coins+' coins · '+fmt(it.amountUgx)+' UGX'):('Withdrawal -'+it.coins+' coins · '+fmt(it.amountUgx)+' UGX after '+it.feeCoins+' coin fee');
+  const ref=esc(it.ref);
+  const actions=isDep
+    ?`<button onclick="resolveItem('deposit','${ref}','mark_paid')">Mark paid</button><button class="danger" onclick="resolveItem('deposit','${ref}','mark_failed')">Mark failed</button>`
+    :`<button onclick="resolveItem('withdrawal','${ref}','mark_completed')">Mark sent</button><button class="danger" onclick="resolveItem('withdrawal','${ref}','mark_failed')">Mark failed and return coins</button>`;
+  return `<div class="item">
+    <div class="head">
+      <div>
+        <b>${esc(title)}</b>
+        <div class="muted">User: ${esc(it.username)} · ${esc(it.network==='AIRTEL'?'Airtel Money':'MTN Mobile Money')} · ${esc(phoneText(it.phone))}</div>
+        <div class="muted">Date: ${esc(fmtDate(it.createdAt))}${it.updatedAt?' · Updated: '+esc(fmtDate(it.updatedAt)):''}</div>
+        <div class="muted">Reason: ${esc(it.reason||'-')} · Flutterwave id: ${esc(it.flwId||'-')}</div>
+        <div class="mono muted">Ref: ${ref}</div>
+      </div>
+      <span class="tag ${tagClass(it.status)}">${esc(it.status)}</span>
+    </div>
+    <div class="actions">${actions}</div>
+  </div>`;
+}
+function renderList(elId,items,emptyText){
+  const el=document.getElementById(elId);
+  if(!items||!items.length){el.innerHTML='<p class="muted" style="margin:0">'+esc(emptyText)+'</p>';return}
+  el.innerHTML=items.map(itemHtml).join('');
+}
+async function loadAll(){
+  const keyEl=document.getElementById('adminKey');
+  adminKey=(keyEl.value||adminKey||'').trim();
+  if(!adminKey){setStatus('Enter the admin key.');return}
+  try{sessionStorage.setItem('sa_admin_key',adminKey)}catch(e){}
+  setStatus('Loading...');
+  try{
+    const r=await fetch('/api/admin/mobile-money',{headers:headers(false)});
+    const data=await r.json();
+    if(data.error){setStatus(data.error);return}
+    renderList('deposits',data.deposits,'No deposits need a check.');
+    renderList('withdrawals',data.withdrawals,'No withdrawals need a check.');
+    const list=data.allowedPhones||[];
+    const el=document.getElementById('allowedPhones');
+    el.innerHTML=list.length?list.map(a=>`<div class="item"><div class="head"><div><b>${esc(a.username||a.user_id)}</b> <span class="muted">· ${esc(phoneText(a.phone))}</span><div class="muted">Allowed: ${esc(fmtDate(a.created_at))}</div><div class="mono muted">Phone: ${esc(a.phone)}</div></div><button class="secondary" onclick="unallowPhone('${esc(a.user_id)}','${esc(a.phone)}')">Remove</button></div></div>`).join(''):'<p class="muted" style="margin:0">No allowed phones yet.</p>';
+    setStatus('Loaded.');
+  }catch(e){setStatus('Could not load. Check the connection.')}
+}
+async function resolveItem(type,ref,action){
+  const words=action==='mark_paid'?'Mark this deposit as paid and add the coins?':(action==='mark_completed'?'Mark this withdrawal as sent? Coins stay with the user as paid out.':(type==='deposit'?'Mark this deposit as failed? No coins are added.':'Mark this withdrawal as failed and return the coins to the user?'));
+  if(!confirm(words+'\n\nRef: '+ref))return;
+  setStatus('Saving...');
+  try{
+    const r=await fetch('/api/admin/mobile-money/resolve',{method:'POST',headers:headers(true),body:JSON.stringify({type,ref,action})});
+    const data=await r.json();
+    if(data.error){setStatus(data.error);return}
+    await loadAll();
+    setStatus('Saved. New status: '+data.status);
+  }catch(e){setStatus('Could not save. Check the connection.')}
+}
+async function allowPhone(){
+  const username=document.getElementById('allowUsername').value.trim();
+  const phone=document.getElementById('allowPhone').value.trim();
+  if(!username||!phone){setStatus('Enter a username and a phone number.');return}
+  setStatus('Saving...');
+  try{
+    const r=await fetch('/api/admin/mobile-money/allow',{method:'POST',headers:headers(true),body:JSON.stringify({username,phone})});
+    const data=await r.json();
+    if(data.error){setStatus(data.error);return}
+    document.getElementById('allowUsername').value='';
+    document.getElementById('allowPhone').value='';
+    await loadAll();
+    setStatus('Allowed '+data.username+' to use '+phoneText(data.phone)+'.');
+  }catch(e){setStatus('Could not save. Check the connection.')}
+}
+async function unallowPhone(userId,phone){
+  if(!confirm('Remove this phone allowance?'))return;
+  setStatus('Saving...');
+  try{
+    const r=await fetch('/api/admin/mobile-money/unallow',{method:'POST',headers:headers(true),body:JSON.stringify({userId,phone})});
+    const data=await r.json();
+    if(data.error){setStatus(data.error);return}
+    await loadAll();
+    setStatus('Removed.');
+  }catch(e){setStatus('Could not save. Check the connection.')}
+}
+if(adminKey){document.getElementById('adminKey').value=adminKey;loadAll()}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+.env
+stakearena.db
+*.db
+server.pid
+CLAUDE.md
