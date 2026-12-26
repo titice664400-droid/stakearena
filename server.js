@@ -300,6 +300,7 @@ if (!userCols.includes('totp_last_step')) db.exec('ALTER TABLE users ADD COLUMN 
 db.prepare("UPDATE transactions SET type = 'stake_loss' WHERE type = 'loss'").run();
 // Migration: responsible gaming limits
 if (!userCols.includes('daily_loss_limit')) db.exec('ALTER TABLE users ADD COLUMN daily_loss_limit INTEGER DEFAULT 0');
+if (!userCols.includes('first_deposit_bonus_claimed')) db.exec('ALTER TABLE users ADD COLUMN first_deposit_bonus_claimed INTEGER DEFAULT 0');
 if (!userCols.includes('self_excluded')) db.exec('ALTER TABLE users ADD COLUMN self_excluded INTEGER DEFAULT 0');
 if (!userCols.includes('self_excluded_until')) db.exec('ALTER TABLE users ADD COLUMN self_excluded_until INTEGER DEFAULT 0');
 
@@ -1273,6 +1274,19 @@ function moneyHistoryItem(type, row) {
 }
 
 // Add coins for a verified payment. Each deposit is credited only one time.
+
+function awardFirstDepositBonus(userId) {
+  try {
+    const depUser = db.prepare('SELECT referred_by, first_deposit_bonus_claimed FROM users WHERE id = ?').get(userId);
+    if (!depUser || !depUser.referred_by || depUser.first_deposit_bonus_claimed) return;
+    const bonus = Number(process.env.REFERRAL_DEPOSIT_BONUS) > 0 ? Number(process.env.REFERRAL_DEPOSIT_BONUS) : 50;
+    db.prepare('UPDATE users SET main_balance = main_balance + ?, first_deposit_bonus_claimed = 1 WHERE id = ?').run(bonus, userId);
+    db.prepare('UPDATE users SET main_balance = main_balance + ? WHERE id = ?').run(bonus, depUser.referred_by);
+    addTransaction(userId, 'referral_deposit_bonus', bonus, 'First deposit referral bonus');
+    addTransaction(depUser.referred_by, 'referral_deposit_bonus', bonus, 'Referral first-deposit bonus');
+  } catch (e) {}
+}
+
 function settleDeposit(row, tx) {
   if (!row || !tx || tx.tx_ref !== row.tx_ref) return row;
   if (row.status === 'paid' || row.status === 'review') return row;
@@ -1293,6 +1307,7 @@ function settleDeposit(row, tx) {
       if (upd.changes !== 1) return;
       db.prepare('UPDATE users SET main_balance = main_balance + ? WHERE id = ?').run(row.coins, row.user_id);
       addTransaction(row.user_id, 'deposit', row.coins, `Mobile Money deposit: ${row.amount_ugx} UGX (${row.network})`);
+      awardFirstDepositBonus(row.user_id);
       const u = getUser(row.user_id);
       if (u) io.to(String(row.user_id)).emit('balance_update', { main_balance: u.main_balance, stake_balance: u.stake_balance });
       if (u) io.to(String(row.user_id)).emit('mobile_money_update', { type: 'deposit', status: 'paid', txRef: row.tx_ref, coins: row.coins, amountUgx: row.amount_ugx });
@@ -2752,6 +2767,7 @@ const challenges = new Map();
 const games = new Map();
 const rooms = new Map();
 const spectators = new Map();
+const matchmakingQueues = new Map(); // key: game:stake -> array of {socketId, userId, username, joinedAt}
 
 function getDbUser(socket) {
   if (socket.userId) return getUser(socket.userId);
@@ -3690,6 +3706,81 @@ io.on('connection', (socket) => {
     socket.emit('room_joined', { roomId: room.id, gameId });
   });
 
+  socket.on('join_matchmaking', ({ game, stake }) => {
+    const dbUser = getDbUser(socket);
+    if (!dbUser) { socket.emit('error', 'Not registered'); return; }
+    if (!GAME_LABELS[game]) { socket.emit('error', 'Invalid game'); return; }
+    const mmStake = Number(stake);
+    if (!Number.isInteger(mmStake) || mmStake < MIN_STAKE || mmStake > MAX_STAKE) {
+      socket.emit('error', `Stake must be between ${MIN_STAKE} and ${MAX_STAKE} coins`); return;
+    }
+    if (dbUser.stake_balance < mmStake) { socket.emit('error', 'Not enough stake balance'); return; }
+    const key = game + ':' + mmStake;
+    if (!matchmakingQueues.has(key)) matchmakingQueues.set(key, []);
+    const q = matchmakingQueues.get(key);
+    // Remove any existing entry for this socket
+    const existingIdx = q.findIndex(e => e.socketId === socket.id);
+    if (existingIdx !== -1) q.splice(existingIdx, 1);
+    q.push({ socketId: socket.id, userId: dbUser.id, username: dbUser.username });
+    socket.emit('matchmaking_joined', { game, stake: mmStake, position: q.length });
+    // Try to match
+    tryMatchmaking(key);
+  });
+
+  socket.on('leave_matchmaking', () => {
+    for (const [key, q] of matchmakingQueues) {
+      const idx = q.findIndex(e => e.socketId === socket.id);
+      if (idx !== -1) {
+        q.splice(idx, 1);
+        if (q.length === 0) matchmakingQueues.delete(key);
+      }
+    }
+    socket.emit('matchmaking_left', {});
+  });
+
+  function tryMatchmaking(key) {
+    const q = matchmakingQueues.get(key);
+    if (!q || q.length < 2) return;
+    const [a, b] = q.splice(0, 2);
+    if (q.length === 0) matchmakingQueues.delete(key);
+    const [game, stakeStr] = key.split(':');
+    const stake = Number(stakeStr);
+    const gameData = { id: 'g' + Date.now() + '_' + Math.random().toString(36).substr(2, 9), game, players: [a.socketId, b.socketId], playerNames: [a.username, b.username], stake, status: 'playing', turn: 0 };
+    if (gameData.game === 'ludo') gameData.ludo = newLudoState();
+    if (gameData.game === 'chess') gameData.chess = newChessState();
+    games.set(gameData.id, gameData);
+    // Hold stake from both players
+    if (stake > 0) {
+      const hold = db.prepare('UPDATE users SET stake_balance = stake_balance - ? WHERE id = ? AND stake_balance >= ?');
+      try {
+        db.transaction(() => {
+          const r1 = hold.run(stake, a.userId, stake);
+          const r2 = hold.run(stake, b.userId, stake);
+          if (r1.changes !== 1 || r2.changes !== 1) throw new Error('hold failed');
+        })();
+      } catch (e) {
+        // Refund and cancel match
+        io.to(a.socketId).emit('matchmaking_error', { error: 'Not enough stake balance' });
+        io.to(b.socketId).emit('matchmaking_error', { error: 'Not enough stake balance' });
+        games.delete(gameData.id);
+        return;
+      }
+    }
+    if (gameData.game === 'matatu' || gameData.game === 'chess') startBoardTimer(gameData.id, gameData, 0);
+    const sockets = [a.socketId, b.socketId];
+    sockets.forEach((sid, idx) => {
+      const otherIdx = 1 - idx;
+      io.to(sid).emit('game_start', { gameId: gameData.id, game, opponent: gameData.playerNames[otherIdx], isCreator: idx === 0, stake });
+    });
+    // Send balance updates
+    for (const entry of [a, b]) {
+      const u = db.prepare('SELECT main_balance, stake_balance FROM users WHERE id = ?').get(entry.userId);
+      if (u) io.to(entry.socketId).emit('balance_update', { main_balance: u.main_balance, stake_balance: u.stake_balance });
+    }
+    io.to(a.socketId).emit('matchmaking_matched', { gameId: gameData.id, opponent: b.username });
+    io.to(b.socketId).emit('matchmaking_matched', { gameId: gameData.id, opponent: a.username });
+  }
+
   socket.on('disconnect', () => {
     if (socket.nickname && nicknames.get(socket.nickname) === socket.id) {
       nicknames.delete(socket.nickname);
@@ -3706,6 +3797,14 @@ io.on('connection', (socket) => {
       if (g.status === 'playing' && g.players.includes(socket.id)) {
         const winner = g.players[0] === socket.id ? 1 : 0;
         finishGame(id, winner);
+      }
+    }
+    // Remove from matchmaking queues
+    for (const [key, q] of matchmakingQueues) {
+      const idx = q.findIndex(e => e.socketId === socket.id);
+      if (idx !== -1) {
+        q.splice(idx, 1);
+        if (q.length === 0) matchmakingQueues.delete(key);
       }
     }
     // Remove from spectators
@@ -3876,6 +3975,7 @@ app.post('/api/webhooks/crypto', express.json({ verify: (req, res, buf) => { req
               db.prepare("UPDATE crypto_deposits SET status = 'paid', tx_id = ?, usdt_amount = ?, coins = ? WHERE id = ?").run(id, amountCents / 100, creditCoins, row.id);
               db.prepare('UPDATE users SET main_balance = main_balance + ? WHERE id = ?').run(creditCoins, row.user_id);
               addTransaction(row.user_id, 'crypto_deposit', creditCoins, `USDT deposit: ${creditCoins} coins (${amountCents / 100} USDT)`);
+              awardFirstDepositBonus(row.user_id);
             })();
             const u = getUser(row.user_id);
             if (u) io.to(String(row.user_id)).emit('balance_update', { main_balance: u.main_balance, stake_balance: u.stake_balance });

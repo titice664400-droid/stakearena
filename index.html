@@ -5325,7 +5325,7 @@ function walletHtml(){
   const minDep=Math.max(per,(ml&&ml.minDepositUgx)||per);
   setTimeout(()=>{loadMoneyHistory();loadRemaining();},50);
   return `<div class="app"><header><h1>Wallet</h1><div class="score">${user.name}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button><button class="btn secondary" onclick="logout()">Logout</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button><button class="btn secondary" onclick="logout()">Logout</button></nav>
   ${user.mobileMoneyTestMode?`<div class="card" style="border:1px solid #f59e0b;background:rgba(245,158,11,.12)"><div class="row" style="gap:8px;align-items:center"><span style="background:#f59e0b;color:#1a1200;font-weight:800;font-size:12px;padding:3px 8px;border-radius:6px">Test mode</span><span style="color:#fbbf24;font-size:13px;font-weight:700">Flutterwave test keys</span></div><p style="color:#fde68a;font-size:13px;margin:6px 0 0">Mobile Money is in test mode. Payments use Flutterwave test keys. No real money moves. Use this only to test deposits and withdrawals.</p></div>`:''}
   <div class="card"><h3>Balances</h3>
     <div class="row" style="justify-content:space-between">
@@ -5904,8 +5904,16 @@ function transferCoins(from,to,amt){
 // ===== Lobby =====
 function lobbyHtml(){
   const open=challenges.filter(c=>c.status==='open');
+  const mmActive = window.__mmGame;
   return `<div class="app"><header><h1>StakeArena - Lobby</h1><div class="score">${user.name} | ${user.balance}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button></nav>
+  <div class="card"><h3>Quick Match (Auto-Matchmaking)</h3>
+    ${mmActive?`<p style="color:var(--muted)">Searching for opponent... (${mmActive}, ${window.__mmStake} coins)</p><button class="btn secondary" onclick="leaveMatchmaking()">Cancel</button>`:`<div class="row">
+    <select id="mmg"><option value="matatu">Matatu</option><option value="chess">Chess</option><option value="ludo">Ludo</option></select>
+    <input id="mms" type="number" value="50" min="${user.wagerMin||10}" max="${user.wagerMax||1000}" style="width:90px"/>
+    <button class="btn" onclick="joinMatchmaking()">Find Match</button>
+  </div>`}
+  </div>
   <div class="card"><h3>Create challenge</h3><div class="row">
     <select id="cg"><option value="matatu">Matatu</option><option value="chess">Chess</option><option value="ludo">Ludo</option></select>
     <input id="cs" type="number" value="50" min="${user.wagerMin||10}" max="${user.wagerMax||1000}" style="width:90px"/>
@@ -5932,10 +5940,28 @@ function acceptChallenge(id){
   sfx('click');
 }
 
+function joinMatchmaking(){
+  if(!socket||!connected){alert('Not connected');return}
+  const game=document.getElementById('mmg').value;
+  const stake=parseInt(document.getElementById('mms').value)||50;
+  if(stake>user.stakeBalance){alert('Not enough stake balance. Move coins from Main to Stake first.');return}
+  window.__mmGame=game;
+  window.__mmStake=stake;
+  socket.emit('join_matchmaking',{game,stake});
+  sfx('click');
+  render();
+}
+function leaveMatchmaking(){
+  if(socket&&connected)socket.emit('leave_matchmaking');
+  window.__mmGame=null;
+  window.__mmStake=null;
+  render();
+}
+
 // ===== Leaderboard =====
 function leaderboardHtml(){
   let html=`<div class="app"><header><h1>Leaderboard</h1><div class="score">${user.name}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button></nav>
   <div class="card"><h3>Top Players</h3>
     <div id="leaderboardList"><p style="color:var(--muted)">Loading...</p></div>
   </div>
@@ -5956,7 +5982,7 @@ function leaderboardHtml(){
 // ===== Game History =====
 function historyHtml(){
   let html=`<div class="app"><header><h1>Game History</h1><div class="score">${user.name}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button></nav>
   <div class="card"><h3>Recent Games</h3>
     <div id="historyList"><p style="color:var(--muted)">Loading...</p></div>
   </div>
@@ -5978,7 +6004,7 @@ function historyHtml(){
 // ===== Friends =====
 function friendsHtml(){
   let html=`<div class="app"><header><h1>Friends</h1><div class="score">${user.name}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button></nav>
   <div class="card"><h3>Add Friend</h3>
     <div class="row"><input id="friendName" placeholder="Username" style="flex:1"/>
     <button class="btn" onclick="addFriend()">Send Request</button></div>
@@ -6035,7 +6061,7 @@ function loadFriends(){
 // ===== Achievements =====
 function achievementsHtml(){
   let html=`<div class="app"><header><h1>Achievements</h1><div class="score">${user.name}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button></nav>
   <div class="card"><h3>Your Achievements</h3>
     <div id="achievementsList"><p style="color:var(--muted)">Loading...</p></div>
   </div>
@@ -6056,7 +6082,7 @@ function achievementsHtml(){
 // ===== Private Rooms =====
 function roomsHtml(){
   let html=`<div class="app"><header><h1>Private Rooms</h1><div class="score">${user.name}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button></nav>
   <div class="card"><h3>Create Room</h3>
     <div class="row"><select id="roomGame"><option value="matatu">Matatu</option><option value="chess">Chess</option><option value="ludo">Ludo</option></select>
     <input id="roomStake" type="number" value="50" style="width:80px"/>
@@ -6107,7 +6133,7 @@ function fmtLeft(ts){
 // Tournaments
 function tournamentsHtml(){
   let html=`<div class="app"><header><h1>Tournaments</h1><div class="score">${esc(user.name)} | Main: ${user.mainBalance}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button><button class="btn secondary" onclick="go('challenges')">Daily Challenges</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button><button class="btn secondary" onclick="go('challenges')">Daily Challenges</button></nav>
   <div class="card"><h3>Create tournament</h3>
     <div class="row"><input id="tName" placeholder="Tournament name" style="flex:1" maxlength="60"/>
     <select id="tGame"><option value="ludo">Ludo</option><option value="matatu">Matatu (free)</option><option value="chess">Chess (free)</option></select></div>
@@ -6192,7 +6218,7 @@ function claimTournament(id){
 // Daily challenges
 function challengesHtml(){
   let html=`<div class="app"><header><h1>Daily Challenges</h1><div class="score">${esc(user.name)} | Main: ${user.mainBalance}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button><button class="btn secondary" onclick="go('tournaments')">Tournaments</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button><button class="btn secondary" onclick="go('tournaments')">Tournaments</button></nav>
   <div class="card"><h3>Today's challenges</h3>
     <p style="color:var(--muted);font-size:13px">Only online games count. Solo games do not count.</p>
     <div id="challengesList"><p style="color:var(--muted)">Loading...</p></div>
@@ -6243,7 +6269,7 @@ function claimChallenge(id){
 // Referral
 function referralHtml(){
   let html=`<div class="app"><header><h1>Referral</h1><div class="score">${esc(user.name)} | Main: ${user.mainBalance}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button></nav>
   <div class="card"><h3>Your referral code</h3>
     <div id="refStats"><p style="color:var(--muted)">Loading...</p></div>
   </div>
@@ -6322,6 +6348,10 @@ function sendEmote(emote){
 // Socket handlers for rooms
 socket.on('room_created',(data)=>{alert('Room created! Code: '+data.code);});
 socket.on('room_joined',(data)=>{alert('Joined room! Game starting...');});
+socket.on('matchmaking_joined',(data)=>{if(data){window.__mmGame=data.game;window.__mmStake=data.stake;render();}});
+socket.on('matchmaking_left',()=>{window.__mmGame=null;window.__mmStake=null;render();});
+socket.on('matchmaking_matched',(data)=>{window.__mmGame=null;window.__mmStake=null;if(data&&data.opponent)alert('Matched with '+data.opponent+'! Game starting...');});
+socket.on('matchmaking_error',(data)=>{alert(data&&data.error?data.error:'Matchmaking failed.');window.__mmGame=null;window.__mmStake=null;render();});
 
 // Chat and emote handlers
 socket.on('chat_message',(data)=>{
@@ -6503,9 +6533,9 @@ function matatuHtml(){
   const drawDisabled=!(M.turn===M.me&&!M.choosing&&M.hands[M.me].map((c,i)=>legalM(c)?i:-1).filter(i=>i>=0).length===0);
   let overlay='';
   if(M.choosing){overlay=`<div class="overlay"><div class="modal"><h3>Choose suit</h3><div class="suit-btns">${SUITS.map(s=>`<button onclick="chooseSuitM('${s}')">${s}</button>`).join('')}</div></div></div>`}
-  if(M.phase==='ended'){overlay=`<div class="overlay"><div class="modal"><h3>Game Over</h3><p>${M.message}</p>${M.stake?`<p>${M.resultText}</p>`:''}<div class="row" style="justify-content:center"><button class="btn" onclick="go('home')">Home</button></div></div></div>`}
+  if(M.phase==='ended'){overlay=`<div class="overlay"><div class="modal"><h3>Game Over</h3><p>${M.message}</p>${M.stake?`<p>${M.resultText}</p>`:''}<div class="row" style="justify-content:center"><button class="btn" onclick="go('home')">← Back</button></div></div></div>`}
   return `<div class="app"><header><h1>Matatu</h1><div class="score">${user.name} | ${user.balance}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button></nav>
   <div class="board-m">
   <div class="row"><div class="opp"><span>Opponent (${oppCount})</span><div class="cards-back">${backs}</div></div>
   <div class="info">${turnBadge}${M.mode==='online'&&M.phase==='playing'?`<div class="badge warn" id="mTurnTimer">${boardTimerText(M.turnEndsAt)}</div>`:''}${pendingBadge}<div class="badge">Cutter: ${M.cutterSuit}</div>${M.currentSuit&&M.currentSuit!==top.suit?`<div class="badge">Suit: ${M.currentSuit}</div>`:''}</div></div>
@@ -6513,7 +6543,7 @@ function matatuHtml(){
   <div class="pile"><div class="discard ${topCls} played"><div class="rank">${top.rank}</div><div class="suit">${top.suit}</div></div><div class="caption">Discard</div></div></div>
   <div class="msg">${M.message}</div>
   <div class="hand">${handHtml}</div>
-  <div class="controls"><button class="btn secondary" onclick="humanDrawM()" ${drawDisabled?'disabled':''}>Draw</button>${matatuBtn}<button class="btn secondary" onclick="go('home')">Home</button></div>
+  <div class="controls"><button class="btn secondary" onclick="humanDrawM()" ${drawDisabled?'disabled':''}>Draw</button>${matatuBtn}<button class="btn secondary" onclick="go('home')">← Back</button></div>
   <div class="card" style="margin-top:10px;padding:10px">
     <div id="chatBox" style="height:100px;overflow-y:auto;margin-bottom:8px;font-size:13px">${chatHtml()}</div>
     <div class="row" style="gap:4px">
@@ -6760,7 +6790,7 @@ function handleGameOverChess(p){
 }
 function chessHtml(){
   let html=`<div class="app"><header><h1>Chess</h1><div class="score">${user.name} | ${user.balance}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button></nav>
   <div class="msg">${C.message}${C.winner?' Game over: '+C.winner:''}${C.mode==='online'&&!C.winner?` <span class="badge warn" id="cTurnTimer">${boardTimerText(C.turnEndsAt)}</span>`:''}</div>
   <div class="card" style="margin-top:10px;padding:10px">
     <div id="chatBox" style="height:100px;overflow-y:auto;margin-bottom:8px;font-size:13px">${chatHtml()}</div>
@@ -6781,7 +6811,7 @@ function chessHtml(){
     html+=`<div class="csq ${light?'light':'dark'} ${sel?'sel':''} ${tgt?'tgt':''}" onclick="chessClick(${r},${c})">${p?PIECE_UNICODE[p]:''}</div>`;
   }
   html+=`</div>`;
-  if(C.winner){html+=`<div class="modal" style="margin:10px auto">${C.resultText||''}<div><button class="btn" onclick="go('home')">Home</button></div></div>`}
+  if(C.winner){html+=`<div class="modal" style="margin:10px auto">${C.resultText||''}<div><button class="btn" onclick="go('home')">← Back</button></div></div>`}
   html+=`</div>`;
   return html;
 }
@@ -7088,7 +7118,7 @@ function ludoHtml(){
     }
   }
   let html=`<div class="app"><header><h1>Ludo Supreme</h1><div class="score">${user.name} | ${user.balance}</div></header>
-  <nav><button class="btn secondary" onclick="go('home')">Home</button></nav>
+  <nav><button class="btn secondary" onclick="go('home')">← Back</button></nav>
     <div class="ludo-hud">
       <span>⏱ <strong id="ludoTimer">${ludoFmtTime(L.timeLeft)}</strong></span>
       <span>⏳ <strong id="ludoTurnTimer">${L.turnLeft}s</strong></span>
@@ -7149,7 +7179,7 @@ function ludoHtml(){
       <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
         ${Array.from({length:L.players},(_,p)=>`<span>${p===L.me?'You':'AI '+p}: <b id="ludFinal${p}">${ludoScore(p)}</b></span>`).join('')}
       </div>
-      <div style="margin-top:8px"><button class="btn" onclick="ludoRematch()">Rematch${L.stake>0?' ('+L.stake+' coins)':''}</button> <button class="btn secondary" onclick="go('home')">Home</button></div>
+      <div style="margin-top:8px"><button class="btn" onclick="ludoRematch()">Rematch${L.stake>0?' ('+L.stake+' coins)':''}</button> <button class="btn secondary" onclick="go('home')">← Back</button></div>
     </div>`;
   }
   html+=`</div>`;
