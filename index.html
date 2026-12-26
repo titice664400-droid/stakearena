@@ -5226,40 +5226,58 @@ if(state.screen==='home')app.innerHTML=homeHtml();else if(state.screen==='lobby'
 // ===== Home =====
 function authHtml(){
   return `<div class="app"><header><h1><img src="/icon.svg" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px"/>StakeArena</h1><div class="score">Login or Register</div></header>
-  <div class="card"><h3>Login</h3>
-    <div class="row"><input id="loginUser" placeholder="Username" style="flex:1"/>
-    <input id="loginPass" type="password" placeholder="Password" style="flex:1"/></div>
-    <div class="row" style="margin-top:8px"><button class="btn" onclick="doLogin()">Login</button></div>
+  <div class="card"><h3>Sign in with Google</h3>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="doGoogleLogin()">Continue with Google</button></div>
   </div>
-  <div class="card"><h3>Register</h3>
-    <div class="row"><input id="regUser" placeholder="Username" style="flex:1"/>
-    <input id="regPass" type="password" placeholder="Password" style="flex:1"/></div>
-    <div class="row" style="margin-top:8px"><button class="btn secondary" onclick="doRegister()">Register</button></div>
+  <div class="card"><h3>Login with email</h3>
+    <div class="row"><input id="loginEmail" type="email" placeholder="Email" style="flex:1"/>
+    <input id="loginPass" type="password" placeholder="Password" style="flex:1"/></div>
+    <div class="row" style="margin-top:8px"><button class="btn" onclick="doEmailLogin()">Login</button></div>
+  </div>
+  <div class="card"><h3>Create account</h3>
+    <div class="row"><input id="regEmail" type="email" placeholder="Email" style="flex:1"/>
+    <input id="regPass" type="password" placeholder="Password (6+ characters)" style="flex:1"/></div>
+    <div class="row" style="margin-top:8px"><button class="btn secondary" onclick="doEmailRegister()">Register</button></div>
   </div>
 </div>`;
 }
-
-function doLogin(){
-  const username=document.getElementById('loginUser').value;
-  const password=document.getElementById('loginPass').value;
-  fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})})
-    .then(r=>r.json()).then(data=>{
-      if(data.error){alert(data.error);return}
+function fbErrorMessage(e){
+  const code=(e&&e.code)||'';
+  if(code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found'||code==='auth/invalid-email')return 'Wrong email or password';
+  if(code==='auth/email-already-in-use')return 'That email is already registered';
+  if(code==='auth/weak-password')return 'Password must be at least 6 characters';
+  if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return 'Google sign-in was closed';
+  if(code==='auth/popup-blocked')return 'Your browser blocked the Google popup. Allow popups and try again';
+  if(code==='auth/account-exists-with-different-credential')return 'This email uses another sign-in method. Use that method to sign in';
+  if(code==='auth/operation-not-allowed')return 'This sign-in method is not enabled in Firebase';
+  if(code==='auth/unauthorized-domain')return 'This site is not allowed in Firebase Auth settings';
+  if(code==='auth/too-many-requests')return 'Too many tries. Wait a bit and try again';
+  if(code==='auth/network-request-failed')return 'Could not reach the sign-in service. Check your connection and try again';
+  if(code==='auth/user-disabled')return 'This account is disabled';
+  return 'Could not sign in. Please try again';
+}
+function fbFinishLogin(fbUser){
+  return fbUser.getIdToken()
+    .then(idToken=>fetch('/api/firebase-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken})}))
+    .then(r=>r.json().catch(()=>({error:'Could not sign in. Please try again'})))
+    .then(data=>{
+      if(data.error){if(window.fbSignOut)window.fbSignOut();alert(data.error);return}
       authToken=data.token;localStorage.setItem('sa_token',authToken);
       currentUser=data.user;syncUserFromServer();registerSocket();render();
       if(data.user.daily_bonus){alert('Daily bonus: +'+data.user.daily_bonus+' coins! (Day '+data.user.login_streak+')')}
-    }).catch(e=>alert('Login failed: '+e.message));
+    }).catch(e=>{if(window.fbSignOut)window.fbSignOut();alert(fbErrorMessage(e))});
 }
-function doRegister(){
-  const username=document.getElementById('regUser').value;
-  const password=document.getElementById('regPass').value;
-  fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})})
-    .then(r=>r.json()).then(data=>{
-      if(data.error){alert(data.error);return}
-      authToken=data.token;localStorage.setItem('sa_token',authToken);
-      currentUser=data.user;syncUserFromServer();registerSocket();render();
-    }).catch(e=>alert('Register failed: '+e.message));
+function fbRun(fnName,emailId,passId){
+  const fn=window[fnName];
+  if(!fn){alert('Sign-in is not ready yet. Reload the page and try again');return}
+  const email=emailId?document.getElementById(emailId).value.trim():'';
+  const password=passId?document.getElementById(passId).value:'';
+  if(emailId&&(!email||!password)){alert('Type your email and password');return}
+  Promise.resolve(fn(email,password)).catch(e=>alert(fbErrorMessage(e)));
 }
+function doEmailLogin(){fbRun('fbSignInEmail','loginEmail','loginPass')}
+function doEmailRegister(){fbRun('fbSignUpEmail','regEmail','regPass')}
+function doGoogleLogin(){fbRun('fbGoogleLogin')}
 function syncUserFromServer(){
   if(!authToken)return;
   fetch('/api/me',{headers:{'Authorization':'Bearer '+authToken}})
@@ -5316,7 +5334,7 @@ function homeHtml(){
 }
 function changeName(){if(currentUser)alert('Your player name is your username: '+currentUser.username);registerSocket()}
 function changeDiff(){const opts=['easy','medium','hard'];const i=opts.indexOf(user.difficulty);user.difficulty=opts[(i+1)%opts.length];saveUser();render()}
-function logout(){if(socket)socket.emit('logout');authToken='';currentUser=null;localStorage.removeItem('sa_token');render()}
+function logout(){if(socket)socket.emit('logout');if(window.fbSignOut)window.fbSignOut();authToken='';currentUser=null;localStorage.removeItem('sa_token');render()}
 
 // ===== Wallet =====
 function walletHtml(){
@@ -7208,6 +7226,35 @@ function ludoRematch(){
 }
 
 render();
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDHS4IBo5nHRdvinl1CzeKs54bZnH_WG88",
+  authDomain: "stackarena-39c72.firebaseapp.com",
+  projectId: "stackarena-39c72",
+  messagingSenderId: "214030897933",
+  appId: "1:214030897933:web:ea02d08b3d400f36d99644"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const fbAuth = getAuth(fbApp);
+window.fbSignInEmail = async (email, password) => {
+  const cred = await signInWithEmailAndPassword(fbAuth, email, password);
+  await window.fbFinishLogin(cred.user);
+};
+window.fbSignUpEmail = async (email, password) => {
+  const cred = await createUserWithEmailAndPassword(fbAuth, email, password);
+  await window.fbFinishLogin(cred.user);
+};
+window.fbGoogleLogin = async () => {
+  const cred = await signInWithPopup(fbAuth, new GoogleAuthProvider());
+  await window.fbFinishLogin(cred.user);
+};
+window.fbSignOut = () => signOut(fbAuth).catch(()=>{});
 </script>
 </body>
 </html>

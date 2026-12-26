@@ -61,6 +61,7 @@ db.exec(`
     id TEXT PRIMARY KEY,
     username TEXT UNIQUE,
     password_hash TEXT,
+    firebase_uid TEXT,
     avatar TEXT DEFAULT '😀',
     avatar_color TEXT DEFAULT '#f7c948',
     main_balance INTEGER DEFAULT 1000,
@@ -296,6 +297,7 @@ if (!userCols.includes('totp_enabled')) db.exec('ALTER TABLE users ADD COLUMN to
 if (!userCols.includes('totp_last_step')) db.exec('ALTER TABLE users ADD COLUMN totp_last_step INTEGER DEFAULT 0');
   if (!userCols.includes('totp_waived')) db.exec('ALTER TABLE users ADD COLUMN totp_waived INTEGER DEFAULT 0');
   if (!userCols.includes('is_admin')) db.exec('ALTER TABLE users ADD COLUMN is_admin INTEGER DEFAULT 0');
+  if (!userCols.includes('firebase_uid')) db.exec('ALTER TABLE users ADD COLUMN firebase_uid TEXT');
 // Migration: rename old 'loss' transactions to 'stake_loss' so they count toward the daily loss limit.
 db.prepare("UPDATE transactions SET type = 'stake_loss' WHERE type = 'loss'").run();
 // Migration: responsible gaming limits
@@ -405,6 +407,8 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_mm_withdrawals_status_created ON mobile_money_withdrawals(status, created_at);
   CREATE INDEX IF NOT EXISTS idx_mm_withdrawals_user ON mobile_money_withdrawals(user_id);
 `);
+// One user account per Firebase account.
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_firebase_uid ON users(firebase_uid)');
 
 // Webhook dedupe: stop the same Flutterwave event from being handled twice.
 db.exec(`
@@ -804,19 +808,39 @@ app.get('/api/referral/stats', (req, res) => {
   }
 });
 
-app.post('/api/login', express.json(), async (req, res) => {
-  const body = req.body || {};
-  const username = typeof body.username === 'string' ? body.username.trim() : '';
-  const password = typeof body.password === 'string' ? body.password : '';
-  if (!username || !password) return res.status(400).json({ error: 'Wrong username or password' });
-  const waitIp = moneyRateWait('login-ip:' + clientIp(req), 30, 15 * 60 * 1000);
-  const waitUser = moneyRateWait('login-user:' + username.toLowerCase(), 10, 15 * 60 * 1000);
-  if (waitIp || waitUser) return res.status(429).json({ error: `Too many login tries. Please wait ${waitIp || waitUser} seconds and try again.` });
-  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
-  if (!user || !user.password_hash) return res.status(400).json({ error: 'Wrong username or password' });
-  let valid = false;
-  try { valid = await bcrypt.compare(password, user.password_hash); } catch (e) { valid = false; }
-  if (!valid) return res.status(400).json({ error: 'Wrong username or password' });
+// --- Firebase Authentication ---
+
+let firebaseAuthInstance = null;
+function firebaseAuth() {
+  if (!firebaseAuthInstance) {
+    const { initializeApp, getApps } = require('firebase-admin/app');
+    const { getAuth } = require('firebase-admin/auth');
+    if (!getApps().length) initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID || 'stackarena-39c72' });
+    firebaseAuthInstance = getAuth();
+  }
+  return firebaseAuthInstance;
+}
+
+function firebaseUsername(decoded) {
+  let name = String(decoded.name || String(decoded.email || '').split('@')[0] || '')
+    .replace(/[^A-Za-z0-9_.-]/g, '')
+    .slice(0, 24);
+  if (!name) name = 'player';
+  if (name.length < 3) name += 'player';
+  return name;
+}
+
+function uniqueUsername(base) {
+  let name = base;
+  let n = 1;
+  while (db.prepare('SELECT 1 FROM users WHERE username = ?').get(name)) {
+    const suffix = String(n++);
+    name = base.slice(0, 24 - suffix.length) + suffix;
+  }
+  return name;
+}
+
+function loginResponseFor(user) {
   const token = jwt.sign({ id: user.id, username: user.username }, JWT_SECRET, {
     expiresIn: '7d',
   });
@@ -838,7 +862,7 @@ app.post('/api/login', express.json(), async (req, res) => {
     db.prepare('UPDATE users SET last_login = ? WHERE id = ?').run(now, user.id);
   }
   const updatedUser = getUser(user.id);
-  res.json({
+  return {
     token,
     user: {
       id: updatedUser.id,
@@ -852,7 +876,56 @@ app.post('/api/login', express.json(), async (req, res) => {
       two_factor_waived: !!updatedUser.totp_waived,
       daily_loss_limit: updatedUser.daily_loss_limit || 0,
     },
-  });
+  };
+}
+
+app.post('/api/login', express.json(), async (req, res) => {
+  const body = req.body || {};
+  const username = typeof body.username === 'string' ? body.username.trim() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!username || !password) return res.status(400).json({ error: 'Wrong username or password' });
+  const waitIp = moneyRateWait('login-ip:' + clientIp(req), 30, 15 * 60 * 1000);
+  const waitUser = moneyRateWait('login-user:' + username.toLowerCase(), 10, 15 * 60 * 1000);
+  if (waitIp || waitUser) return res.status(429).json({ error: `Too many login tries. Please wait ${waitIp || waitUser} seconds and try again.` });
+  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+  if (!user || !user.password_hash) return res.status(400).json({ error: 'Wrong username or password' });
+  let valid = false;
+  try { valid = await bcrypt.compare(password, user.password_hash); } catch (e) { valid = false; }
+  if (!valid) return res.status(400).json({ error: 'Wrong username or password' });
+  res.json(loginResponseFor(user));
+});
+
+app.post('/api/firebase-login', express.json(), async (req, res) => {
+  const waitIp = moneyRateWait('firebase-login-ip:' + clientIp(req), 30, 15 * 60 * 1000);
+  if (waitIp) return res.status(429).json({ error: `Too many login tries. Please wait ${waitIp} seconds and try again.` });
+  const idToken = req.body && typeof req.body.idToken === 'string' ? req.body.idToken : '';
+  if (!idToken) return res.status(400).json({ error: 'Sign-in failed. Please try again.' });
+  let decoded;
+  try {
+    decoded = await firebaseAuth().verifyIdToken(idToken);
+  } catch (err) {
+    return res.status(401).json({ error: 'Sign-in failed. Please try again.' });
+  }
+  const uid = decoded.uid;
+  try {
+    let user = db.prepare('SELECT * FROM users WHERE firebase_uid = ?').get(uid);
+    if (!user) {
+      try {
+        const id = 'user-' + Date.now() + '-' + crypto.randomBytes(3).toString('hex');
+        db.prepare('INSERT INTO users (id, username, password_hash, firebase_uid, main_balance, stake_balance) VALUES (?, ?, NULL, ?, ?, ?)')
+          .run(id, uniqueUsername(firebaseUsername(decoded)), uid, 1000, 0);
+        user = getUser(id);
+      } catch (err) {
+        // Another request made this account at the same moment. Use the account it made.
+        user = db.prepare('SELECT * FROM users WHERE firebase_uid = ?').get(uid);
+        if (!user) throw err;
+      }
+    }
+    res.json(loginResponseFor(user));
+  } catch (err) {
+    console.error('Firebase login error:', err.message);
+    res.status(500).json({ error: 'Could not complete sign-in. Please try again.' });
+  }
 });
 
 app.get('/api/me', (req, res) => {
