@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>StakeArena - Matatu, Chess & Ludo</title>
 <style>
 :root{
@@ -25,11 +25,12 @@
   --glow:rgba(244,194,61,.0);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button{touch-action:manipulation}
 body{
   font-family:"Inter",system-ui,sans-serif;
   background:linear-gradient(160deg,#0c0e14 0%,#10131c 60%,#141b28 100%);
-  color:var(--text);min-height:100vh;overflow-x:hidden;
+  color:var(--text);min-height:100vh;min-height:100dvh;overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
 }
 .app{max-width:1080px;margin:0 auto;padding:16px 18px 44px}
@@ -81,14 +82,14 @@ input:focus,select:focus{border-color:var(--accent)}
 .mcard .rank{font-size:19px}.mcard .suit{font-size:19px}
 .mcard.joker{background:linear-gradient(135deg,#f7c948,#e89b1a)}
 .controls{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
-.overlay{position:fixed;inset:0;background:rgba(5,8,20,.7);display:flex;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(6px)}
-.modal{background:linear-gradient(180deg,rgba(30,38,70,.95),rgba(16,22,46,.95));border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px;max-width:440px;width:90%;text-align:center;box-shadow:var(--shadow)}
+.overlay{position:fixed;inset:0;background:rgba(5,8,20,.7);display:flex;align-items:center;justify-content:center;z-index:10;backdrop-filter:blur(6px);padding:12px;overflow-y:auto}
+.modal{background:linear-gradient(180deg,rgba(30,38,70,.95),rgba(16,22,46,.95));border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px;max-width:440px;width:90%;text-align:center;box-shadow:var(--shadow);margin:auto;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto}
 .modal h3{margin:0 0 14px;color:var(--accent);font-size:22px}
 .suit-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .suit-btns button{font-size:26px;padding:14px 20px;min-height:48px;border-radius:12px;background:var(--panel);border:1px solid rgba(255,255,255,.12);color:var(--text);cursor:pointer;transition:all .2s}
 .suit-btns button:hover{background:var(--accent);color:#1a1200;border-color:var(--accent)}
 /* Chess */
-.chessboard{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,500px);aspect-ratio:1;border:6px solid #3a2a14;margin:12px auto;border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
+.chessboard{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,500px);width:min(92vw,500px,78dvh);aspect-ratio:1;border:6px solid #3a2a14;margin:12px auto;border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
 .csq{display:flex;align-items:center;justify-content:center;font-size:min(6vw,34px);cursor:pointer;user-select:none;touch-action:manipulation;transition:background .15s}
 .csq.light{background:#f0d9b5}.csq.dark{background:#b58863}
 .csq.sel{outline:3px solid var(--accent);outline-offset:-3px}
@@ -108,7 +109,7 @@ input:focus,select:focus{border-color:var(--accent)}
 .ludotoken{animation:tokenMove .3s ease}
 .card{animation:fadeIn .3s ease}
 /* Ludo board */
-.ludoboard-wrap{position:relative;width:min(92vw,480px);margin:12px auto}
+.ludoboard-wrap{position:relative;width:min(92vw,480px);width:min(92vw,480px,78dvh);margin:12px auto}
 .ludoboard{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);width:100%;aspect-ratio:1;border:2px solid rgba(255,255,255,.2);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
 .ludocell{position:relative;display:flex;align-items:center;justify-content:center;font-size:10px;border:1px solid rgba(0,0,0,.08);min-height:0}
 .ludocell.base-red{background:#fca5a5}.ludocell.base-green{background:#86efac}.ludocell.base-yellow{background:#fde047}.ludocell.base-blue{background:#93c5fd}
@@ -5135,7 +5136,7 @@ select option{background:#0e3a32;color:var(--text)}
 .ludoboard{border:2px solid rgba(232,190,112,.4);border-radius:6px}
 .ludo-hud{background:rgba(7,33,28,.5);border:1px solid rgba(232,190,112,.2);border-radius:6px}
 .mcard.playable:hover,.mcard.playable:active{border-color:var(--accent);box-shadow:0 12px 20px rgba(0,0,0,.4),0 0 0 2px rgba(232,185,92,.5)}
-@media (max-width:768px){header h1{font-size:24px}.card{padding:16px}}
+@media (max-width:768px){header h1{font-size:24px}.card{padding:16px}input,select{font-size:16px}.app{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-left:calc(12px + env(safe-area-inset-left,0px));padding-right:calc(12px + env(safe-area-inset-right,0px));padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}.score{max-width:100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -5220,7 +5221,8 @@ function sfx(type){
 // ===== Router =====
 function go(screen,extra){stopBoardTimer();if(state&&state.screen&&state.screen!==screen)navHistory.push(state.screen);state={screen};if(screen==='matatu')initMatatu(extra);if(screen==='chess')initChess(extra);if(screen==='ludo')initLudo(extra);render()}
 function goBack(){stopBoardTimer();const prev=navHistory.pop();if(prev){state={screen:prev};render()}else{go('home')}}
-function render(){const app=document.getElementById('app');if(!state)state={screen:'home'};if(!currentUser){app.innerHTML=authHtml();return}
+let lastShownScreen=null;
+function render(){const app=document.getElementById('app');if(!state)state={screen:'home'};const shown=currentUser?state.screen:'auth';if(lastShownScreen!==null&&lastShownScreen!==shown)window.scrollTo(0,0);lastShownScreen=shown;if(!currentUser){app.innerHTML=authHtml();return}
 if(state.screen==='home')app.innerHTML=homeHtml();else if(state.screen==='lobby')app.innerHTML=lobbyHtml();else if(state.screen==='matatu')app.innerHTML=matatuHtml();else if(state.screen==='chess')app.innerHTML=chessHtml();else if(state.screen==='ludo')app.innerHTML=ludoHtml();else if(state.screen==='wallet')app.innerHTML=walletHtml();else if(state.screen==='leaderboard')app.innerHTML=leaderboardHtml();else if(state.screen==='history')app.innerHTML=historyHtml();else if(state.screen==='friends')app.innerHTML=friendsHtml();else if(state.screen==='achievements')app.innerHTML=achievementsHtml();else if(state.screen==='rooms')app.innerHTML=roomsHtml();else if(state.screen==='tournaments')app.innerHTML=tournamentsHtml();else if(state.screen==='challenges')app.innerHTML=challengesHtml();else if(state.screen==='referral')app.innerHTML=referralHtml()}
 
 // ===== Home =====
