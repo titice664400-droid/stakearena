@@ -5189,7 +5189,7 @@ if(socket){
   socket.on('challenge_created',(c)=>{const i=challenges.findIndex(x=>x.id===c.id);if(i>=0)challenges[i]=c;else challenges.push(c);if(state&&state.screen==='lobby')render()});
   socket.on('challenge_updated',(c)=>{const i=challenges.findIndex(x=>x.id===c.id);if(i>=0)challenges[i]=c;else challenges.push(c);if(state&&state.screen==='lobby')render()});
   socket.on('challenge_removed',(id)=>{challenges=challenges.filter(x=>x.id!==id);if(state&&state.screen==='lobby')render()});
-  socket.on('game_start',(data)=>{if(data.game==='matatu')go('matatu',{mode:'online',onlineData:data});else if(data.game==='chess')go('chess',{mode:'online',onlineData:data});else if(data.game==='ludo')go('ludo',{mode:'online',onlineData:data})});
+  socket.on('game_start',(data)=>{if(data.game==='matatu')go('matatu',{mode:'online',onlineData:data});else if(data.game==='chess')go('chess',{mode:'online',onlineData:data});else if(data.game==='ludo')go('ludo',{mode:'online',onlineData:data});socket.emit('game_start_received',{gameId:data.gameId})});
 socket.on('game_rejoined',(data)=>{if(!data)return;if(data.game==='matatu')go('matatu',{mode:'online',onlineData:data});else if(data.game==='chess')go('chess',{mode:'online',onlineData:data});else if(data.game==='ludo')go('ludo',{mode:'online',onlineData:data,rejoin:true})});
   socket.on('game_move',(p)=>{if(!p)return;const gd=p.gameId;const mv=p.move;if(state&&state.screen==='matatu'&&M&&M.gameId===gd)applyRemoteMatatu(mv);if(state&&state.screen==='chess'&&C&&C.gameId===gd)applyRemoteChess(mv);if(state&&state.screen==='ludo'&&L&&L.gameId===gd)applyRemoteLudo(mv)});
   socket.on('turn_timer',(p)=>{if(!p)return;const ends=Date.now()+((p.timeLeft||0)*1000);if(M&&M.gameId===p.gameId)M.turnEndsAt=ends;if(C&&C.gameId===p.gameId)C.turnEndsAt=ends});
@@ -6354,6 +6354,8 @@ socket.on('matchmaking_joined',(data)=>{if(data){window.__mmGame=data.game;windo
 socket.on('matchmaking_left',()=>{window.__mmGame=null;window.__mmStake=null;render();});
 socket.on('matchmaking_matched',(data)=>{window.__mmGame=null;window.__mmStake=null;if(data&&data.opponent)alert('Matched with '+data.opponent+'! Game starting...');});
 socket.on('matchmaking_error',(data)=>{alert(data&&data.error?data.error:'Matchmaking failed.');window.__mmGame=null;window.__mmStake=null;render();});
+socket.on('matchmaking_returned',(data)=>{if(data){window.__mmGame=data.game;window.__mmStake=data.stake;alert(data.reason||'Opponent disconnected. Returning to queue.');render();}});
+socket.on('matchmaking_cancelled',(data)=>{window.__mmGame=null;window.__mmStake=null;render();});
 
 // Chat and emote handlers
 socket.on('chat_message',(data)=>{

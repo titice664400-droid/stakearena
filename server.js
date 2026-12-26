@@ -10,13 +10,13 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 
+require('dotenv').config();
+
 const app = express();
 // Trust the first proxy hop (for example Netlify) so req.ip and rate limits use the real client address.
 app.set('trust proxy', 1);
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: process.env.CLIENT_URL || 'http://localhost:3000' } });
-
-require('dotenv').config();
 
 // The login token secret must be set. A weak or empty secret lets anyone make a fake login.
 const JWT_SECRET = String(process.env.JWT_SECRET || '');
@@ -3514,7 +3514,7 @@ io.on('connection', (socket) => {
 
     const gameId = 'g' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
     let gameData = { id: gameId, game: challenge.game, players: [challenge.fromId, socket.id],
-      playerNames: [challenge.from, acceptor.username], stake: challenge.stake, status: 'playing', turn: 0 };
+      playerNames: [challenge.from, acceptor.username], stake: challenge.stake, status: 'playing', turn: 0, started: true };
 
     if (challenge.game === 'matatu') {
       const st = newMatatuState();
@@ -3688,7 +3688,7 @@ io.on('connection', (socket) => {
     room.status = 'playing';
     // Start game
     const gameId = 'g' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-    const gameData = { id: gameId, game: room.game, players: room.players, playerNames: room.players.map(pid => room.names[pid] || socketUsername(pid)), stake: room.stake, status: 'playing', turn: 0 };
+    const gameData = { id: gameId, game: room.game, players: room.players, playerNames: room.players.map(pid => room.names[pid] || socketUsername(pid)), stake: room.stake, status: 'playing', turn: 0, started: true };
     if (gameData.game === 'ludo') gameData.ludo = newLudoState();
     if (gameData.game === 'chess') gameData.chess = newChessState();
     games.set(gameId, gameData);
@@ -3745,7 +3745,7 @@ io.on('connection', (socket) => {
     if (q.length === 0) matchmakingQueues.delete(key);
     const [game, stakeStr] = key.split(':');
     const stake = Number(stakeStr);
-    const gameData = { id: 'g' + Date.now() + '_' + Math.random().toString(36).substr(2, 9), game, players: [a.socketId, b.socketId], playerNames: [a.username, b.username], stake, status: 'playing', turn: 0 };
+    const gameData = { id: 'g' + Date.now() + '_' + Math.random().toString(36).substr(2, 9), game, players: [a.socketId, b.socketId], playerNames: [a.username, b.username], stake, status: 'playing', turn: 0, started: false };
     if (gameData.game === 'ludo') gameData.ludo = newLudoState();
     if (gameData.game === 'chess') gameData.chess = newChessState();
     games.set(gameData.id, gameData);
@@ -3781,6 +3781,17 @@ io.on('connection', (socket) => {
     io.to(b.socketId).emit('matchmaking_matched', { gameId: gameData.id, opponent: a.username });
   }
 
+  // The client sends this after it processes game_start. The match is started only after both players confirm.
+  socket.on('game_start_received', (data) => {
+    const gameId = data && data.gameId;
+    if (!gameId) return;
+    const g = games.get(gameId);
+    if (!g || !g.players.includes(socket.id)) return;
+    if (!g.acked) g.acked = [];
+    if (!g.acked.includes(socket.id)) g.acked.push(socket.id);
+    if (g.players.every(id => g.acked.includes(id))) g.started = true;
+  });
+
   socket.on('disconnect', () => {
     if (socket.nickname && nicknames.get(socket.nickname) === socket.id) {
       nicknames.delete(socket.nickname);
@@ -3794,7 +3805,30 @@ io.on('connection', (socket) => {
       }
     }
     for (const [id, g] of games) {
-      if (g.status === 'playing' && g.players.includes(socket.id)) {
+      if (!g.players.includes(socket.id)) continue;
+      const otherIdx = g.players[0] === socket.id ? 1 : 0;
+      const otherSid = g.players[otherIdx];
+      if (!g.started) {
+        // Matched but client has not received game_start yet: refund and cancel
+        if (g.stake > 0) {
+          for (const pname of g.playerNames) {
+            const u = db.prepare('SELECT id FROM users WHERE username = ?').get(pname);
+            if (u) db.prepare('UPDATE users SET stake_balance = stake_balance + ? WHERE id = ?').run(g.stake, u.id);
+          }
+        }
+        games.delete(id);
+        if (otherSid && otherSid !== socket.id) {
+          const key = g.game + ':' + g.stake;
+          if (!matchmakingQueues.has(key)) matchmakingQueues.set(key, []);
+          const q = matchmakingQueues.get(key);
+          const otherUser = db.prepare('SELECT id, username FROM users WHERE username = ?').get(g.playerNames[otherIdx]);
+          if (otherUser && !q.find(e => e.socketId === otherSid)) {
+            q.push({ socketId: otherSid, userId: otherUser.id, username: otherUser.username });
+            io.to(otherSid).emit('matchmaking_returned', { game: g.game, stake: g.stake, reason: 'Opponent disconnected before game started' });
+          }
+        }
+        io.to(socket.id).emit('matchmaking_cancelled', { reason: 'You disconnected' });
+      } else {
         const winner = g.players[0] === socket.id ? 1 : 0;
         finishGame(id, winner);
       }
@@ -4005,6 +4039,10 @@ app.post('/api/webhooks/crypto', express.json({ verify: (req, res, buf) => { req
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`StakeArena server running on http://localhost:${PORT}`);
-});
+// Local use: start the server here. On Netlify Server, the entry file exports this server and Netlify listens for it.
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`StakeArena server running on http://localhost:${PORT}`);
+  });
+}
+module.exports = server;
