@@ -16,14 +16,30 @@ const app = express();
 // Trust the first proxy hop (for example Netlify) so req.ip and rate limits use the real client address.
 app.set('trust proxy', 1);
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: process.env.CLIENT_URL || 'http://localhost:3000' } });
+// On Netlify, set CLIENT_URL to the site address (for example https://stakearena.netlify.app).
+// When CLIENT_URL is not set, allow same-origin use on any host (local, Netlify preview, custom domain).
+const SOCKET_ORIGINS = String(process.env.CLIENT_URL || '')
+  .split(',')
+  .map((s) => s.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+const io = new Server(server, { cors: { origin: SOCKET_ORIGINS.length > 0 ? SOCKET_ORIGINS : true } });
 
 // The login token secret must be set. A weak or empty secret lets anyone make a fake login.
 const JWT_SECRET = String(process.env.JWT_SECRET || '');
 if (JWT_SECRET.length < 32) {
-  console.error('JWT_SECRET is missing or too short. Set a random JWT_SECRET of at least 32 characters in .env.');
+  console.error('JWT_SECRET is missing or too short. Set a random JWT_SECRET of at least 32 characters in .env. On Netlify, add JWT_SECRET in Site configuration > Environment variables (scope: Functions), then redeploy.');
   process.exit(1);
 }
+
+// Folder with index.html and the other page files.
+// Local use: the folder of server.js. Netlify Server bundle: the bundle root, two folders above netlify/server.
+function findStaticRoot() {
+  for (const dir of [__dirname, path.resolve(__dirname, '..', '..')]) {
+    if (fs.existsSync(path.join(dir, 'index.html'))) return dir;
+  }
+  return __dirname;
+}
+const STATIC_ROOT = findStaticRoot();
 
 // Database file. Use DB_PATH when set. Otherwise use the code folder if it can be written,
 // and the temp folder when it cannot (for example on Netlify, where the code folder is read-only).
@@ -1767,7 +1783,7 @@ app.get('/admin', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.set('X-Frame-Options', 'DENY');
   res.set('Referrer-Policy', 'no-referrer');
-  res.sendFile(path.join(__dirname, 'admin.html'));
+  res.sendFile(path.join(STATIC_ROOT, 'admin.html'));
 });
 
 // Payments that need a person to look, and allowed phones, for the support page.
@@ -2820,7 +2836,7 @@ app.use((req, res, next) => {
   res.status(404).json({ error: 'Not found' });
 });
 
-app.use(express.static(__dirname, {
+app.use(express.static(STATIC_ROOT, {
   setHeaders: (res, path) => {
     if (/(?:fonts\.css|(?:dmsans|fraunces)-\d+\.woff2)$/.test(path)) {
       res.setHeader('Cache-Control', 'public, max-age=604800');

@@ -1,8 +1,14 @@
 # Netlify settings for StakeArena.
 # The game server runs as a Netlify Server (long-lived Node.js server with WebSockets).
-# No publish folder: the server sends the pages itself, so code and data stay private.
-# Set these variables in Netlify (Site configuration > Environment variables):
-# JWT_SECRET, CLIENT_URL (your https site URL), ADMIN_KEY, and the payment keys you use.
+# Netlify Server needs a credit-based plan and Node.js 24 or later.
+# Set these variables in Netlify (Site configuration > Environment variables, scope: Functions):
+# JWT_SECRET (at least 32 random characters), CLIENT_URL (your https site URL), ADMIN_KEY,
+# FIREBASE_PROJECT_ID, and the payment keys you use. Redeploy after you change a variable.
+
+[build]
+  # Only static files in public/ are served from the CDN. Everything else goes to the server.
+  # This keeps server.js, package.json and the database out of the public site.
+  publish = "public"
 
 [build.environment]
   NODE_VERSION = "24"
