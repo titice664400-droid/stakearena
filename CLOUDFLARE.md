@@ -30,6 +30,54 @@ and WebSocket request to it.
 
 Check the Container logs in the Cloudflare dashboard: **Workers & Pages > Containers**.
 
+## Fix: "A request to the Cloudflare API (/accounts/.../containers/me) failed"
+
+This error comes from the Cloudflare account, not from the app code. The Docker image
+builds and the Worker uploads, then the deploy stops at the Container check. Check
+these three things in the Cloudflare dashboard.
+
+### 1. Turn on Containers
+
+1. Open **Workers & Pages > Containers**.
+2. If the page asks you to buy **Workers Paid** or to enable Containers, Containers is not active yet.
+   Containers need the Workers Paid plan. Buy the plan, then open the Containers page and turn it on.
+3. If you paid but the page still asks for payment, open a Cloudflare support ticket and ask them to enable Containers on your account.
+
+### 2. Give the build token the Containers permission
+
+The API token that Workers Builds makes for you has these permissions: Account Settings (read),
+Workers Scripts (edit), Workers KV Storage (edit), Workers R2 Storage (edit), Workers Routes (edit)
+and User Details. It has **no Containers permission**. Without **Containers: Edit**, the call to
+`/containers/me` fails.
+
+1. Go to **My Profile > API Tokens > Create Token > Create Custom Token**.
+2. Add these permissions (Account resources: your account):
+   - Account > Workers Scripts > Edit
+   - Account > Containers > Edit
+   - Account > Account Settings > Read
+   - Account > Workers KV Storage > Edit
+   - Account > Workers R2 Storage > Edit
+   - User > User Details > Read
+   - User > Memberships > Read
+   - Zone > Workers Routes > Edit (only if you use a custom domain)
+3. Save the token and copy it.
+4. Open **Workers & Pages > stakearena > Settings > Builds**. Under **API token**, select the token you made (or paste it). Save.
+5. Run the deploy again: click **Retry** on the build, or push a new commit.
+
+### 3. Add the app secrets to the Worker
+
+`.env` is not in Git, so the cloud build does not have the app settings. The Container gets
+its settings from the Worker. Open **Workers & Pages > stakearena > Settings > Variables and Secrets**
+and add these as secrets:
+
+- `JWT_SECRET` (at least 32 random characters)
+- `ADMIN_KEY`
+- `CLIENT_URL` (the Worker URL, for example `https://stakearena.<your-subdomain>.workers.dev`)
+- `FIREBASE_PROJECT_ID`
+- Payment and mail keys if you use them: `FLW_SECRET_KEY`, `FLW_SECRET_HASH`, `MAVA_API_KEY`, `MAVA_WEBHOOK_SECRET`, `RESEND_API_KEY`, and the other limits from `.env`.
+
+You can also run `npx wrangler secret put NAME` from a computer with Wrangler and Cloudflare login.
+
 ## Important limits
 
 - **SQLite data is temporary.** The Container disk is cleared when the Container restarts or sleeps. User accounts, balances and transactions stored in `stakearena.db` can be lost. For real money, move the data to a hosted database before you take real deposits. For a persistent file, mount an R2 bucket or move the data to Cloudflare D1.
