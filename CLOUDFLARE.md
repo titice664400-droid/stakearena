@@ -33,8 +33,8 @@ Check the Container logs in the Cloudflare dashboard: **Workers & Pages > Contai
 ## Fix: "A request to the Cloudflare API (/accounts/.../containers/me) failed"
 
 This error comes from the Cloudflare account, not from the app code. The Docker image
-builds and the Worker uploads, then the deploy stops at the Container check. Check
-these three things in the Cloudflare dashboard.
+builds and the Worker uploads, then the deploy stops at the Container check.
+No code change can fix this error. Check these three things in the Cloudflare dashboard.
 
 ### 1. Turn on Containers
 
@@ -63,6 +63,20 @@ and User Details. It has **no Containers permission**. Without **Containers: Edi
 3. Save the token and copy it.
 4. Open **Workers & Pages > stakearena > Settings > Builds**. Under **API token**, select the token you made (or paste it). Save.
 5. Run the deploy again: click **Retry** on the build, or push a new commit.
+
+### 2b. Or deploy from GitHub Actions with your own token
+
+If Workers Builds still fails with the same `/containers/me` error, deploy from GitHub Actions instead.
+That path uses your own API token, not the token that Workers Builds makes for you.
+
+1. Do steps 1 and 2 above (Containers on, custom token with **Containers: Edit**).
+2. Open the GitHub repo: **Settings > Secrets and variables > Actions > New repository secret**.
+3. Add `CLOUDFLARE_API_TOKEN` = your custom token.
+4. Add `CLOUDFLARE_ACCOUNT_ID` = your Cloudflare account ID (it is in the dashboard URL).
+5. Open **Actions > Deploy to Cloudflare > Run workflow**. Type `deploy` and run it.
+   The workflow first runs `npx wrangler containers list`. If that step fails, the account
+   still does not have Containers active. No app change can pass this check.
+6. Add the Worker secrets from step 3 before you open the site.
 
 ### 3. Add the app secrets to the Worker
 
