@@ -2,5 +2,13 @@ node_modules/
 .env
 stakearena.db
 *.db
-server.pid
-CLAUDE.md
+
+# Ruflo local secrets and runtime data
+.env.local
+.env.*.local
+.claude-flow/data/
+.claude-flow/logs/
+.claude-flow/sessions/
+
+.wrangler/
+.dev.vars

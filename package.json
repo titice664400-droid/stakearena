@@ -11,7 +11,8 @@
     "start": "node server.js",
     "dev": "node server.js",
     "backup": "node scripts/backup.js",
-    "test": "node tests/auth-balance-test.mjs"
+    "test": "node tests/auth-balance-test.mjs",
+    "deploy:cloudflare": "npx wrangler deploy"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

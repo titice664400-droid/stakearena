@@ -1,0 +1,39 @@
+// Cloudflare Workers + Containers config for StakeArena.
+// The Worker sends every HTTP and WebSocket request to one Container that runs server.js.
+// Deploy with: npx wrangler deploy
+// Set secrets with: npx wrangler secret put JWT_SECRET   (repeat for each secret)
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "stakearena",
+  "main": "cloudflare/worker.mjs",
+  // Set this to today's date when you change the config.
+  "compatibility_date": "2026-12-28",
+  "observability": {
+    "enabled": true
+  },
+  "containers": [
+    {
+      "class_name": "StakeArenaContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "./Dockerfile"
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "STAKARENA_CONTAINER",
+        "class_name": "StakeArenaContainer"
+      }
+    ]
+  },
+  "exports": {
+    "StakeArenaContainer": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+}

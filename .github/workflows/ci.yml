@@ -17,4 +17,5 @@ jobs:
       - run: npm ci
       - run: node tests/auth-balance-test.mjs
       - run: node --check server.js
+      - run: node --check cloudflare/worker.mjs
       - run: npm run build
