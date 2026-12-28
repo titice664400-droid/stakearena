@@ -57,6 +57,7 @@ function findStaticRoot() {
   return __dirname;
 }
 const STATIC_ROOT = findStaticRoot();
+const PUBLIC_DIR = path.join(STATIC_ROOT, 'public');
 
 // Database file. Use DB_PATH when set. Otherwise use the code folder if it can be written,
 // and the temp folder when it cannot (for example on Netlify, where the code folder is read-only).
@@ -2886,6 +2887,9 @@ const PUBLIC_FONT = /^\/(?:fonts\.css|(?:dmsans|fraunces)-\d+\.woff2)$/;
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   if (PUBLIC_FILES.has(req.path) || PUBLIC_FONT.test(req.path) || req.path.startsWith('/api/')) return next();
+  // Allow anything that exists in the public/ folder (Netlify CDN files).
+  const pub = path.join(PUBLIC_DIR, req.path.replace(/^\/+/, ''));
+  if (pub.startsWith(PUBLIC_DIR) && fs.existsSync(pub) && fs.statSync(pub).isFile()) return next();
   res.status(404).json({ error: 'Not found' });
 });
 
@@ -2901,6 +2905,8 @@ app.use(express.static(STATIC_ROOT, {
     res.setHeader('Surrogate-Control', 'no-store');
   }
 }));
+// Also serve files from public/ (Netlify's CDN folder) so legal pages and robots.txt work in local dev too.
+if (fs.existsSync(PUBLIC_DIR)) app.use(express.static(PUBLIC_DIR, { setHeaders: (res) => { res.setHeader('Cache-Control', 'no-store'); } }));
 
 // --- Socket.io Game Logic ---
 

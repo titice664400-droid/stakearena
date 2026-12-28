@@ -5993,7 +5993,7 @@ function leaderboardHtml(){
       const el=document.getElementById('leaderboardList');
       if(!el||!data.leaders)return;
       el.innerHTML=data.leaders.map((l,i)=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);padding:6px 0">
-        <span>${i+1}. ${l.avatar||'😀'} ${l.username}</span>
+        <span>${i+1}. ${l.avatar||'😀'} ${esc(l.username)}</span>
         <span style="color:var(--muted)">${l.wins} wins | ${l.total_balance} coins</span>
       </div>`).join('');
     });
@@ -6015,8 +6015,8 @@ function historyHtml(){
       if(!el||!data.history)return;
       if(data.history.length===0){el.innerHTML='<p style="color:var(--muted)">No games yet.</p>';return}
       el.innerHTML=data.history.map(h=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);padding:6px 0">
-        <span>${h.game} vs ${h.opponent||'AI'}</span>
-        <span class="res-${h.result}">${h.result} (${h.stake} coins)</span>
+        <span>${esc(h.game)} vs ${esc(h.opponent||'AI')}</span>
+        <span class="res-${esc(h.result)}">${esc(h.result)} (${h.stake} coins)</span>
       </div>`).join('');
     });
   },100);
@@ -6070,10 +6070,10 @@ function loadFriends(){
     el.innerHTML=data.friends.map(f=>{
       const online=onlineUsers.includes(f.username);
       const isFriend=f.status==='accepted';
-      const statusHtml=isFriend?`<span style="color:${online?'#4ade80':'var(--muted)'}">${online?'Online':'Offline'}</span>`:`<span style="color:var(--muted)">${f.status}</span>`;
+      const statusHtml=isFriend?`<span style="color:${online?'#4ade80':'var(--muted)'}">${online?'Online':'Offline'}</span>`:`<span style="color:var(--muted)">${esc(f.status)}</span>`;
       const btn=isFriend&&online?`<button class="btn" onclick="challengeFriend('${f.username}')">Challenge</button>`:'';
       return `<div class="row" style="justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.08);padding:6px 0">
-        <span>${f.avatar||'😀'} ${f.username} ${statusHtml}</span>
+        <span>${f.avatar||'😀'} ${esc(f.username)} ${statusHtml}</span>
         ${btn}
       </div>`;
     }).join('');
@@ -6093,7 +6093,7 @@ function achievementsHtml(){
       const el=document.getElementById('achievementsList');
       if(!el||!data.achievements)return;
       el.innerHTML=data.achievements.map(a=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);padding:6px 0">
-        <span>${a.unlocked?'✅':'🔒'} ${a.description}</span>
+        <span>${a.unlocked?'✅':'🔒'} ${esc(a.description)}</span>
         <span style="color:var(--muted)">${a.unlocked?'Unlocked':'Locked'}</span>
       </div>`).join('');
     });
