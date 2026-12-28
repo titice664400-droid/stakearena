@@ -10,7 +10,8 @@
     "build": "echo 'No build step required'",
     "start": "node server.js",
     "dev": "node server.js",
-    "backup": "node scripts/backup.js"
+    "backup": "node scripts/backup.js",
+    "test": "node tests/auth-balance-test.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
