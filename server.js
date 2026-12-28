@@ -1887,6 +1887,7 @@ app.post('/api/admin/mobile-money/resolve', express.json(), (req, res) => {
     const row = getWithdrawalByRef(ref);
     if (!row) return res.status(404).json({ error: 'Withdrawal not found' });
     if (action === 'mark_completed') {
+      logAdmin('withdrawal_mark_completed', ref, req);
       if (row.status === 'completed') return res.status(409).json({ error: 'This withdrawal is already sent' });
       if (row.status === 'failed') return res.status(409).json({ error: 'A failed withdrawal cannot be marked sent' });
       const upd = db.prepare("UPDATE mobile_money_withdrawals SET status = 'completed', reason = NULL, updated_at = CAST(strftime('%s','now') AS INTEGER) WHERE id = ? AND status NOT IN ('completed', 'failed')").run(row.id);
@@ -1896,6 +1897,7 @@ app.post('/api/admin/mobile-money/resolve', express.json(), (req, res) => {
       return res.json({ success: true, status: 'completed' });
     }
     if (action === 'mark_failed') {
+      logAdmin('withdrawal_mark_failed', ref, req);
       if (row.status === 'completed') return res.status(409).json({ error: 'A sent withdrawal cannot be refunded' });
       if (row.status === 'failed') return res.status(409).json({ error: 'This withdrawal is already failed and its coins were returned' });
       const done = refundWithdrawal(row, 'Closed by support', row.flw_id, row.status === 'review');
@@ -1910,6 +1912,7 @@ app.post('/api/admin/mobile-money/resolve', express.json(), (req, res) => {
 // Support allows one user to use a phone number that has many accounts.
 app.post('/api/admin/mobile-money/allow', express.json(), (req, res) => {
   if (!adminAuth(req, res)) return;
+  logAdmin('phone_allow', (req.body && req.body.username) + ' ' + (req.body && req.body.phone), req);
   const username = String((req.body && req.body.username) || '').trim();
   const phone = normalizeUgandaPhone((req.body && req.body.phone) || '');
   if (!username) return res.status(400).json({ error: 'Enter a username' });
@@ -1922,6 +1925,7 @@ app.post('/api/admin/mobile-money/allow', express.json(), (req, res) => {
 
 app.post('/api/admin/mobile-money/unallow', express.json(), (req, res) => {
   if (!adminAuth(req, res)) return;
+  logAdmin('phone_unallow', (req.body && req.body.userId) + ' ' + (req.body && req.body.phone), req);
   const userId = String((req.body && req.body.userId) || '');
   const phone = normalizeUgandaPhone((req.body && req.body.phone) || '');
   if (!userId || !phone) return res.status(400).json({ error: 'Need phone and userId' });
@@ -2795,6 +2799,7 @@ app.post('/api/daily-challenges/create', express.json(), (req, res) => {
     if (!process.env.ADMIN_KEY || req.headers['x-admin-key'] !== process.env.ADMIN_KEY) {
       return res.status(403).json({ error: 'Admin key required' });
     }
+    logAdmin('daily_challenge_create', (req.body && req.body.title) || '', req);
     const { title, description, target, reward, game, challengeType, expiresAt } = req.body || {};
     if (!title || typeof title !== 'string' || !title.trim()) return res.status(400).json({ error: 'Title required' });
     if (title.trim().length > 100) return res.status(400).json({ error: 'Title too long' });
