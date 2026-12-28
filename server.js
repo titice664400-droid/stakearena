@@ -31,6 +31,23 @@ if (JWT_SECRET.length < 32) {
   process.exit(1);
 }
 
+// Check that the rest of the settings look sane. Missing values only warn, they do not stop the server.
+function checkEnv() {
+  const checks = [
+    { name: 'CLIENT_URL', needed: 'recommended for CORS and mobile-money redirect URLs', test: (v) => v.length > 0 },
+    { name: 'ADMIN_KEY', needed: 'needed for the support admin page', test: (v) => v.length >= 8 },
+  ];
+  for (const c of checks) {
+    const v = String(process.env[c.name] || '').trim();
+    if (!c.test(v)) console.warn(`[env] ${c.name} is missing or weak - ${c.needed}.`);
+  }
+  const flw = String(process.env.FLW_SECRET_KEY || '').trim();
+  if (!flw) console.warn('[env] FLW_SECRET_KEY is empty - mobile money is off.');
+  const mava = String(process.env.MAVA_API_KEY || '').trim();
+  if (!mava) console.warn('[env] MAVA_API_KEY is empty - crypto payments are off.');
+}
+checkEnv();
+
 // Folder with index.html and the other page files.
 // Local use: the folder of server.js. Netlify Server bundle: the bundle root, two folders above netlify/server.
 function findStaticRoot() {
@@ -447,6 +464,27 @@ db.exec(`
     created_at INTEGER DEFAULT (CAST(strftime('%s','now') AS INTEGER))
   );
 `);
+
+// Admin audit log: who did what and when.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS admin_audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    action TEXT NOT NULL,
+    details TEXT,
+    ip TEXT,
+    created_at INTEGER DEFAULT (CAST(strftime('%s','now') AS INTEGER))
+  );
+`);
+
+function logAdmin(action, details, req) {
+  try {
+    db.prepare('INSERT INTO admin_audit (action, details, ip) VALUES (?, ?, ?)').run(
+      String(action || '').slice(0, 64),
+      details ? String(details).slice(0, 500) : null,
+      req ? clientIp(req) : null
+    );
+  } catch (e) { /* never block */ }
+}
 
 // Helper: get user from DB
 function getUser(id) {
@@ -975,6 +1013,13 @@ app.get('/api/me', (req, res) => {
   } catch (err) {
     res.status(401).json({ error: 'Invalid token' });
   }
+});
+
+// Health check for uptime monitors and Netlify.
+app.get('/api/health', (req, res) => {
+  let dbOk = false;
+  try { db.prepare('SELECT 1').get(); dbOk = true; } catch (e) { dbOk = false; }
+  res.json({ status: 'ok', db: dbOk, time: Date.now(), uptime: Math.floor(process.uptime()) });
 });
 
 // --- Profile Update ---
@@ -1787,6 +1832,12 @@ app.get('/admin', (req, res) => {
 });
 
 // Payments that need a person to look, and allowed phones, for the support page.
+app.get('/api/admin/audit', (req, res) => {
+  if (!adminAuth(req, res)) return;
+  const rows = db.prepare('SELECT id, action, details, ip, created_at FROM admin_audit ORDER BY id DESC LIMIT 200').all();
+  res.json({ rows });
+});
+
 app.get('/api/admin/mobile-money', (req, res) => {
   if (!adminAuth(req, res)) return;
   const nowSec = Math.floor(Date.now() / 1000);
@@ -1816,12 +1867,14 @@ app.post('/api/admin/mobile-money/resolve', express.json(), (req, res) => {
     const row = getDepositByRef(ref);
     if (!row) return res.status(404).json({ error: 'Deposit not found' });
     if (action === 'mark_paid') {
+      logAdmin('deposit_mark_paid', ref, req);
       if (row.status === 'paid') return res.status(409).json({ error: 'This deposit is already paid' });
       if (row.status === 'failed') return res.status(409).json({ error: 'A failed deposit cannot be marked paid' });
       if (!adminMarkDepositPaid(row)) return res.status(409).json({ error: 'This deposit cannot be marked paid' });
       return res.json({ success: true, status: 'paid' });
     }
     if (action === 'mark_failed') {
+      logAdmin('deposit_mark_failed', ref, req);
       if (row.status === 'paid') return res.status(409).json({ error: 'A paid deposit cannot be marked failed' });
       if (row.status === 'failed') return res.status(409).json({ error: 'This deposit is already failed' });
       if (!adminMarkDepositFailed(row)) return res.status(409).json({ error: 'This deposit cannot be marked failed' });
@@ -4134,4 +4187,16 @@ if (require.main === module) {
     console.log(`StakeArena server running on http://localhost:${PORT}`);
   });
 }
+
+// Close the database and the server cleanly when the process stops.
+// This helps Netlify restarts and local Ctrl+C avoid corrupting the SQLite file.
+function shutdown(signal) {
+  console.log(`[shutdown] ${signal} received, closing...`);
+  try { server.close(() => { try { db.close(); } catch (e) {} process.exit(0); }); } catch (e) { try { db.close(); } catch (e2) {} process.exit(0); }
+  // Force exit if close hangs.
+  setTimeout(() => { try { db.close(); } catch (e) {} process.exit(0); }, 5000).unref();
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
 module.exports = server;
