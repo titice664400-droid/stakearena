@@ -6,6 +6,9 @@
 # FIREBASE_PROJECT_ID, and the payment keys you use. Redeploy after you change a variable.
 
 [build]
+  # There is nothing to compile: the server runs as-is. An empty build step stops
+  # Netlify from running "npm run build", which would fail because there is no build script.
+  command = "npm run build"
   # Only static files in public/ are served from the CDN. Everything else goes to the server.
   # This keeps server.js, package.json and the database out of the public site.
   publish = "public"
