@@ -14,7 +14,7 @@ It runs the same `server.js` (Node, Express, Socket.IO, SQLite). No card is need
 1. Open <https://dashboard.render.com/blueprint> and sign in with GitHub.
 2. Pick the `titice664400-droid/stakearena` repo. Render reads `render.yaml` and shows one free web service named `stakearena`.
 3. Fill the two empty values:
-   - `CLIENT_URL`: leave it empty on the first deploy. Set it after the deploy to your new address, for example `https://stakearena.onrender.com`, then deploy again.
+   - `CLIENT_URL`: leave it empty on the first deploy. Set it after the deploy to your new address. Render adds a suffix to the name if it is taken, for example `https://stakearena-go26.onrender.com`. Open **Environment**, change `CLIENT_URL` to that address, then click **Save, rebuild, and deploy**.
    - `ADMIN_KEY`: any secret of 8 or more characters.
 
 Click **Apply**. Render builds with `npm ci` and starts with `npm start`.
