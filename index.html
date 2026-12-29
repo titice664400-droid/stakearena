@@ -3627,7 +3627,7 @@ input:focus,select:focus{border-color:var(--accent)}
    *
    * // upon disconnection
    * socket.on("disconnect", (reason) => {
-   *   console.log(`disconnected due to ${esc(reason})`);
+   *   console.log(`disconnected due to ${esc(reason)}`);
    * });
    */
   var Socket = /*#__PURE__*/function (_Emitter) {
@@ -4346,7 +4346,7 @@ input:focus,select:focus{border-color:var(--accent)}
      *
      * @example
      * socket.onAny((event, ...args) => {
-     *   console.log(`got ${esc(event})`);
+     *   console.log(`got ${esc(event)}`);
      * });
      *
      * @param listener
@@ -4362,7 +4362,7 @@ input:focus,select:focus{border-color:var(--accent)}
      *
      * @example
      * socket.prependAny((event, ...args) => {
-     *   console.log(`got event ${esc(event})`);
+     *   console.log(`got event ${esc(event)}`);
      * });
      *
      * @param listener
@@ -4377,7 +4377,7 @@ input:focus,select:focus{border-color:var(--accent)}
      *
      * @example
      * const catchAllListener = (event, ...args) => {
-     *   console.log(`got event ${esc(event})`);
+     *   console.log(`got event ${esc(event)}`);
      * }
      *
      * socket.onAny(catchAllListener);
@@ -4422,7 +4422,7 @@ input:focus,select:focus{border-color:var(--accent)}
      *
      * @example
      * socket.onAnyOutgoing((event, ...args) => {
-     *   console.log(`sent event ${esc(event})`);
+     *   console.log(`sent event ${esc(event)}`);
      * });
      *
      * @param listener
@@ -4440,7 +4440,7 @@ input:focus,select:focus{border-color:var(--accent)}
      *
      * @example
      * socket.prependAnyOutgoing((event, ...args) => {
-     *   console.log(`sent event ${esc(event})`);
+     *   console.log(`sent event ${esc(event)}`);
      * });
      *
      * @param listener
@@ -4455,7 +4455,7 @@ input:focus,select:focus{border-color:var(--accent)}
      *
      * @example
      * const catchAllListener = (event, ...args) => {
-     *   console.log(`sent event ${esc(event})`);
+     *   console.log(`sent event ${esc(event)}`);
      * }
      *
      * socket.onAnyOutgoing(catchAllListener);
@@ -5297,13 +5297,13 @@ function syncUserFromServer(){
 }
 function homeHtml(){
   const st=user.stats;
-    return `<div class="app"><header><h1><img src="/icon.svg" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px"/>StakeArena</h1><div class="score">${esc(user.avatar||'😀'}) ${esc(user.name}) | Main: ${esc(user.mainBalance}) | Stake: ${esc(user.stakeBalance}) | AI: ${esc(user.difficulty}) | ${esc(connected?'Online':'Offline'})</div></header>
+    return `<div class="app"><header><h1><img src="/icon.svg" alt="" style="width:26px;height:26px;vertical-align:middle;margin-right:6px"/>StakeArena</h1><div class="score">${esc(user.avatar||'😀')} ${esc(user.name)} | Main: ${esc(user.mainBalance)} | Stake: ${esc(user.stakeBalance)} | AI: ${esc(user.difficulty)} | ${esc(connected?'Online':'Offline')}</div></header>
   <div class="card"><h3>Pick a game</h3>
     <div class="row" style="margin-bottom:8px">
       <span style="font-size:13px;color:var(--muted)">Solo stake</span>
       <input id="soloStake" type="number" value="0" min="0" style="width:100px"/>
       <select id="soloPlayers" title="Ludo players"><option value="2">Ludo: 2 players</option><option value="3">Ludo: 3 players</option><option value="4">Ludo: 4 players</option></select>
-      <span style="font-size:12px;color:var(--muted)">Matatu/Chess: free only · Ludo: stake ${esc(user.wagerMin||10})-${esc(user.wagerMax||1000}) coins · Ludo wins: 5% fee · Withdrawals: 5% fee</span>
+      <span style="font-size:12px;color:var(--muted)">Matatu/Chess: free only · Ludo: stake ${esc(user.wagerMin||10)}-${esc(user.wagerMax||1000)} coins · Ludo wins: 5% fee · Withdrawals: 5% fee</span>
     </div>
     <div class="row">
         <button class="btn" onclick="sfx('click');startSolo('matatu')"><img src="/icon-matatu.svg" alt="" style="width:18px;height:18px;vertical-align:middle;margin-right:6px"/>Matatu</button>
@@ -5324,12 +5324,12 @@ function homeHtml(){
     <button class="btn secondary" onclick="sfx('click');go('referral')">Referral</button>
     <button class="btn secondary" onclick="logout()">Logout</button>
     <button class="btn secondary" onclick="changeName()">Change name</button>
-    <button class="btn secondary" onclick="changeDiff()">AI: ${esc(esc(user.difficulty}))</button>
+    <button class="btn secondary" onclick="changeDiff()">AI: ${esc(user.difficulty)}</button>
   </div></div>
   <div class="card"><h3>Your stats</h3><div class="stats">
-    <div class="stat"><div>Matatu</div><div class="n">${esc(st.matatu.w})/${esc(st.matatu.l})</div></div>
-    <div class="stat"><div>Chess</div><div class="n">${esc(st.chess.w})/${esc(st.chess.l})</div></div>
-    <div class="stat"><div>Ludo</div><div class="n">${esc(st.ludo.w})/${esc(st.ludo.l})</div></div>
+    <div class="stat"><div>Matatu</div><div class="n">${esc(st.matatu.w)}/${esc(st.matatu.l)}</div></div>
+    <div class="stat"><div>Chess</div><div class="n">${esc(st.chess.w)}/${esc(st.chess.l)}</div></div>
+    <div class="stat"><div>Ludo</div><div class="n">${esc(st.ludo.w)}/${esc(st.ludo.l)}</div></div>
   </div></div>
   <div class="card"><h3>How it works</h3><p style="color:var(--muted)">Create a challenge with a stake. Another player accepts. Winner takes the pot. Balance is virtual coins.</p></div>
 </div>`;
@@ -5346,20 +5346,20 @@ function walletHtml(){
   const per=ugxPerCoin();
   const minDep=Math.max(per,(ml&&ml.minDepositUgx)||per);
   setTimeout(()=>{loadMoneyHistory();loadRemaining();},50);
-  return `<div class="app"><header><h1>Wallet</h1><div class="score">${esc(user.name})</div></header>
+  return `<div class="app"><header><h1>Wallet</h1><div class="score">${esc(user.name)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button><button class="btn secondary" onclick="logout()">Logout</button></nav>
-  ${esc(user.mobileMoneyTestMode?`<div class="card" style="border:1px solid #f59e0b;background:rgba(245,158,11,.12)"><div class="row" style="gap:8px;align-items:center"><span style="background:#f59e0b;color:#1a1200;font-weight:800;font-size:12px;padding:3px 8px;border-radius:6px">Test mode</span><span style="color:#fbbf24;font-size:13px;font-weight:700">Flutterwave test keys</span></div><p style="color:#fde68a;font-size:13px;margin:6px 0 0">Mobile Money is in test mode. Payments use Flutterwave test keys. No real money moves. Use this only to test deposits and withdrawals.</p></div>`:''})
+  ${esc(user.mobileMoneyTestMode?`<div class="card" style="border:1px solid #f59e0b;background:rgba(245,158,11,.12)"><div class="row" style="gap:8px;align-items:center"><span style="background:#f59e0b;color:#1a1200;font-weight:800;font-size:12px;padding:3px 8px;border-radius:6px">Test mode</span><span style="color:#fbbf24;font-size:13px;font-weight:700">Flutterwave test keys</span></div><p style="color:#fde68a;font-size:13px;margin:6px 0 0">Mobile Money is in test mode. Payments use Flutterwave test keys. No real money moves. Use this only to test deposits and withdrawals.</p></div>`:'')}
   <div class="card"><h3>Balances</h3>
     <div class="row" style="justify-content:space-between">
-      <div><div style="color:var(--muted);font-size:13px">Main Balance</div><div style="font-size:24px;font-weight:800;color:var(--accent)">${esc(user.mainBalance})</div></div>
-      <div><div style="color:var(--muted);font-size:13px">Stake Balance</div><div style="font-size:24px;font-weight:800;color:var(--accent2)">${esc(user.stakeBalance})</div></div>
-      <div><div style="color:var(--muted);font-size:13px">Total</div><div style="font-size:24px;font-weight:800">${esc(user.balance})</div></div>
+      <div><div style="color:var(--muted);font-size:13px">Main Balance</div><div style="font-size:24px;font-weight:800;color:var(--accent)">${esc(user.mainBalance)}</div></div>
+      <div><div style="color:var(--muted);font-size:13px">Stake Balance</div><div style="font-size:24px;font-weight:800;color:var(--accent2)">${esc(user.stakeBalance)}</div></div>
+      <div><div style="color:var(--muted);font-size:13px">Total</div><div style="font-size:24px;font-weight:800">${esc(user.balance)}</div></div>
     </div>
   </div>
   <div class="card"><h3>Responsible gaming</h3>
     <p style="color:var(--muted);font-size:13px;margin:0 0 8px">Set a daily loss limit or take a break. These limits apply to games and withdrawals.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap">
-      <input id="rgLimit" type="number" min="0" placeholder="Daily loss limit (coins, 0 = off)" style="width:220px" value="${esc((user.dailyLossLimit||0)})"/>
+      <input id="rgLimit" type="number" min="0" placeholder="Daily loss limit (coins, 0 = off)" style="width:220px" value="${esc(user.dailyLossLimit||0)}"/>
       <button class="btn secondary" onclick="saveRgLimit()">Save limit</button>
       <select id="rgBreak"><option value="0">No break</option><option value="1">1 day</option><option value="7">7 days</option><option value="30">30 days</option></select>
       <button class="btn secondary" onclick="saveRgBreak()">Take a break</button>
@@ -5376,27 +5376,27 @@ function walletHtml(){
   <div id="sectionUgx">
   <div class="card"><h3>Deposit with Mobile Money (Uganda)</h3>
     <div class="row" style="gap:10px;flex-wrap:wrap">
-      <input id="depositAmt" type="number" value="${esc(Math.max(minDep,per*100)})" min="${esc(minDep})" step="${esc(per})" style="width:130px" placeholder="Amount (UGX)"/>
+      <input id="depositAmt" type="number" value="${esc(Math.max(minDep,per*100))}" min="${esc(minDep)}" step="${esc(per)}" style="width:130px" placeholder="Amount (UGX)"/>
       <select id="depositNetwork"><option value="MTN">MTN Mobile Money</option><option value="AIRTEL">Airtel Money</option></select>
-      <input id="depositPhone" type="tel" placeholder="07XXXXXXXX" maxlength="15" style="width:150px" value="${esc(esc(savedMobileMoneyPhone)})" oninput="scheduleRemaining()"/>
+      <input id="depositPhone" type="tel" placeholder="07XXXXXXXX" maxlength="15" style="width:150px" value="${esc(savedMobileMoneyPhone)}" oninput="scheduleRemaining()"/>
       <button class="btn" onclick="depositCoins()">Deposit</button>
     </div>
-    <p style="color:var(--muted);font-size:13px;margin-top:8px">Deposit shillings with MTN MoMo or Airtel Money. 1 coin = ${esc(ugxPerCoin()}) UGX. You approve the payment on your phone. Your coins arrive after the payment is confirmed.</p>
-    ${esc(ml?`<p style="color:var(--muted);font-size:12px;margin:6px 0 0">Deposit limits: minimum ${saFmtUgx(ml.minDepositUgx)}) UGX · maximum ${esc(saFmtUgx(ml.maxDepositUgx)}) UGX for each deposit · daily limit ${esc(saFmtUgx(ml.dailyDepositUserUgx)}) UGX per account and ${esc(saFmtUgx(ml.dailyDepositPhoneUgx)}) UGX per phone number (last 24 hours).</p>`:''}
+    <p style="color:var(--muted);font-size:13px;margin-top:8px">Deposit shillings with MTN MoMo or Airtel Money. 1 coin = ${esc(ugxPerCoin())} UGX. You approve the payment on your phone. Your coins arrive after the payment is confirmed.</p>
+    ${esc(ml?`<p style="color:var(--muted);font-size:12px;margin:6px 0 0">Deposit limits: minimum ${saFmtUgx(ml.minDepositUgx)} UGX · maximum ${esc(saFmtUgx(ml.maxDepositUgx))} UGX for each deposit · daily limit ${esc(saFmtUgx(ml.dailyDepositUserUgx))} UGX per account and ${esc(saFmtUgx(ml.dailyDepositPhoneUgx))} UGX per phone number (last 24 hours).</p>`:'')}
     <p id="depositLeft" style="color:var(--muted);font-size:12px;margin:4px 0 0"></p>
-    ${esc(window.__depositNotice?`<p style="font-size:13px;color:#fbbf24;margin:8px 0 0">${esc(window.__depositNotice)})</p>`:''}
-    ${esc(window.__depositSupport?`<p style="font-size:13px;color:#fbbf24;margin:8px 0 0">${esc(window.__depositSupport)})</p>`:''}
+    ${esc(window.__depositNotice?`<p style="font-size:13px;color:#fbbf24;margin:8px 0 0">${esc(window.__depositNotice)}</p>`:'')}
+    ${esc(window.__depositSupport?`<p style="font-size:13px;color:#fbbf24;margin:8px 0 0">${esc(window.__depositSupport)}</p>`:'')}
   </div>
   <div class="card"><h3>Withdraw to Mobile Money (Uganda)</h3>
     <div class="row" style="gap:10px;flex-wrap:wrap">
       <input id="withdrawAmt" type="number" value="100" min="1" style="width:110px" placeholder="Coins"/>
       <select id="withdrawNetwork"><option value="MTN">MTN Mobile Money</option><option value="AIRTEL">Airtel Money</option></select>
-      <input id="withdrawPhone" type="tel" placeholder="07XXXXXXXX" maxlength="15" style="width:150px" value="${esc(esc(savedMobileMoneyPhone)})" oninput="scheduleRemaining()"/>
-      ${esc(currentUser&&currentUser.two_factor_enabled?`<input id="withdrawCode" placeholder="2FA or backup code" maxlength="14" style="width:190px"/>`:''})
+      <input id="withdrawPhone" type="tel" placeholder="07XXXXXXXX" maxlength="15" style="width:150px" value="${esc(savedMobileMoneyPhone)}" oninput="scheduleRemaining()"/>
+      ${esc(currentUser&&currentUser.two_factor_enabled?`<input id="withdrawCode" placeholder="2FA or backup code" maxlength="14" style="width:190px"/>`:'')}
       <button class="btn secondary" onclick="requestWithdraw()">Withdraw</button>
     </div>
-    <p style="color:var(--muted);font-size:13px;margin-top:8px">Withdraw coins to your MTN MoMo or Airtel Money wallet. Fee: 5%. 1 coin = ${esc(ugxPerCoin()}) UGX. The money goes to the number you enter.${esc(currentUser&&currentUser.two_factor_enabled?' Enter a 6-digit code from your authenticator app or a backup code.':(currentUser&&currentUser.two_factor_waived?' 2FA is off, so no code is needed.':' Turn on 2FA below before you withdraw.')})</p>
-    ${esc(ml?`<p style="color:var(--muted);font-size:12px;margin:6px 0 0">Withdrawal limits (after the 5% fee): minimum ${saFmtUgx(ml.minWithdrawUgx)}) UGX · maximum ${esc(saFmtUgx(ml.maxWithdrawUgx)}) UGX for each withdrawal · daily limit ${esc(saFmtUgx(ml.dailyWithdrawUserUgx)}) UGX per account and ${esc(saFmtUgx(ml.dailyWithdrawPhoneUgx)}) UGX per phone number (last 24 hours).</p>`:''}
+    <p style="color:var(--muted);font-size:13px;margin-top:8px">Withdraw coins to your MTN MoMo or Airtel Money wallet. Fee: 5%. 1 coin = ${esc(ugxPerCoin())} UGX. The money goes to the number you enter.${esc(currentUser&&currentUser.two_factor_enabled?' Enter a 6-digit code from your authenticator app or a backup code.':(currentUser&&currentUser.two_factor_waived?' 2FA is off, so no code is needed.':' Turn on 2FA below before you withdraw.'))}</p>
+    ${esc(ml?`<p style="color:var(--muted);font-size:12px;margin:6px 0 0">Withdrawal limits (after the 5% fee): minimum ${saFmtUgx(ml.minWithdrawUgx)} UGX · maximum ${esc(saFmtUgx(ml.maxWithdrawUgx))} UGX for each withdrawal · daily limit ${esc(saFmtUgx(ml.dailyWithdrawUserUgx))} UGX per account and ${esc(saFmtUgx(ml.dailyWithdrawPhoneUgx))} UGX per phone number (last 24 hours).</p>`:'')}
     <p id="withdrawLeft" style="color:var(--muted);font-size:12px;margin:4px 0 0"></p>
   </div>
   </div>
@@ -5425,8 +5425,8 @@ function walletHtml(){
   <div class="card"><h3>Two-factor authentication (2FA)</h3>
     ${currentUser&&currentUser.two_factor_enabled
       ? `<p style="color:#4ade80;font-size:14px;margin:0 0 8px">2FA is on. To withdraw, enter a 6-digit code from your authenticator app, or one of your backup codes.</p>
-         <p style="font-size:13px;color:var(--muted);margin:0 0 8px">Backup codes left: <b>${esc(currentUser.two_factor_recovery_left!=null?currentUser.two_factor_recovery_left:0})</b>. Each code works one time.</p>
-         ${esc(esc(window.__recoveryCodes?`<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;margin-bottom:8px"><p style="font-size:13px;margin:0 0 8px">Save these backup codes in a safe place. They are shown only now. Use one if you lose your authenticator app.</p><div id="recoveryCodeList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;font-family:monospace;font-size:15px">${window.__recoveryCodes.map(c=>`<span>${esc(c)}))</span>`).join('')}</div><div class="row" style="margin-top:8px"><button class="btn secondary" onclick="dismissRecoveryCodes()">I saved the codes</button></div></div>`:''}
+         <p style="font-size:13px;color:var(--muted);margin:0 0 8px">Backup codes left: <b>${esc(currentUser.two_factor_recovery_left!=null?currentUser.two_factor_recovery_left:0)}</b>. Each code works one time.</p>
+         ${esc(window.__recoveryCodes?`<div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;margin-bottom:8px"><p style="font-size:13px;margin:0 0 8px">Save these backup codes in a safe place. They are shown only now. Use one if you lose your authenticator app.</p><div id="recoveryCodeList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;font-family:monospace;font-size:15px">${window.__recoveryCodes.map(c=>`<span>${esc(c)}</span>`).join('')}</div><div class="row" style="margin-top:8px"><button class="btn secondary" onclick="dismissRecoveryCodes()">I saved the codes</button></div></div>`:'')}
          <div class="row" style="gap:10px"><input id="newBackupCode" placeholder="6-digit code" maxlength="6" inputmode="numeric" style="width:150px"/><button class="btn secondary" onclick="newBackupCodes()">Generate new backup codes</button></div>
          <p style="font-size:12px;color:var(--muted);margin:6px 0 0">To make new backup codes, enter a code from your authenticator app. Old backup codes stop working.</p>
          <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)">
@@ -5442,10 +5442,10 @@ function walletHtml(){
       : (window.__twoFaSetup
         ? `<p style="font-size:13px;color:var(--muted);margin:0 0 8px">Scan this QR code with your authenticator app (Google Authenticator, Authy, Microsoft Authenticator). If you cannot scan, type the key below. Then enter the 6-digit code the app shows.</p>
            ${window.__twoFaSetup.qrSvg?`<div class="row" style="justify-content:center;margin:0 0 10px"><div id="twoFaQr" style="background:#fff;padding:8px;border-radius:10px;width:200px;height:200px">${window.__twoFaSetup.qrSvg}</div></div>`:''}
-           <div class="row" style="gap:10px"><span style="font-size:12px;color:var(--muted)">Key</span><code id="twoFaSecret" style="font-size:16px;letter-spacing:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 12px">${esc(esc(window.__twoFaSetup.secret)})</code></div>
-           <p style="font-size:12px;color:var(--muted);margin:6px 0 0">Account: ${esc(esc(user.name)}) · 6 digits · 30 seconds</p>
+           <div class="row" style="gap:10px"><span style="font-size:12px;color:var(--muted)">Key</span><code id="twoFaSecret" style="font-size:16px;letter-spacing:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 12px">${esc(window.__twoFaSetup.secret)}</code></div>
+           <p style="font-size:12px;color:var(--muted);margin:6px 0 0">Account: ${esc(user.name)} · 6 digits · 30 seconds</p>
            <div class="row" style="gap:10px;margin-top:8px"><input id="twoFaCode" placeholder="6-digit code" maxlength="6" inputmode="numeric" style="width:150px"/><button class="btn" onclick="confirm2fa()">Turn on 2FA</button></div>`
-        : `<p style="color:var(--muted);font-size:13px;margin:0 0 8px">Protect withdrawals with a 6-digit code from an authenticator app.</p>${esc(esc(currentUser&&currentUser.two_factor_waived?'<p style="font-size:13px;color:#fbbf24;margin:0 0 8px">2FA is off. You can withdraw without a code until you turn it on again.</p>':''}))<div class="row"><button class="btn secondary" onclick="setup2fa()">Set up 2FA</button></div>`)}
+        : `<p style="color:var(--muted);font-size:13px;margin:0 0 8px">Protect withdrawals with a 6-digit code from an authenticator app.</p>${esc(currentUser&&currentUser.two_factor_waived?'<p style="font-size:13px;color:#fbbf24;margin:0 0 8px">2FA is off. You can withdraw without a code until you turn it on again.</p>':'')}<div class="row"><button class="btn secondary" onclick="setup2fa()">Set up 2FA</button></div>`)}
   </div>
   <div class="card"><h3>Move Coins</h3>
     <div class="row" style="gap:10px">
@@ -5457,8 +5457,8 @@ function walletHtml(){
   </div>
   <div class="card"><h3>Transaction History</h3>
     ${tx.length?tx.map(t=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);padding:6px 0;font-size:14px">
-      <span style="color:${esc(t.type==='win'||t.type==='move_in'?'#4ade80':'#f87171'})">${esc(t.description})</span>
-      <span style="color:var(--muted)">${esc(t.amount}) coins</span>
+      <span style="color:${esc(t.type==='win'||t.type==='move_in'?'#4ade80':'#f87171')}">${esc(t.description)}</span>
+      <span style="color:var(--muted)">${esc(t.amount)} coins</span>
     </div>`).join(''):"<p style=\"color:var(--muted)\">No transactions yet.</p>"}
   </div>
 </div>`;
@@ -5785,13 +5785,13 @@ function mmHistoryRowHtml(it){
   const ref=esc(it.ref);
   return `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);padding:8px 0">
     <div style="min-width:0">
-      <div style="font-size:14px"><b>${esc(title})</b> <span style="color:${esc(col});font-weight:700">${esc(sign})${esc(it.coins}) coins</span> <span style="color:var(--muted)">· ${esc(saFmtUgx(it.amountUgx)}) UGX${esc(isDep?'':' after fee'})</span></div>
-      <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(netLabel}) · ${esc(esc(mmPhoneText(it.phone))}) · ${esc(esc(mmDateText(it.createdAt))})${esc(isDep?'':' · Fee: '+it.feeCoins+(it.feeCoins===1?' coin':' coins')})</div>
-      <div style="font-size:11px;color:var(--muted);margin-top:2px;word-break:break-all">Ref: ${esc(ref})</div>
+      <div style="font-size:14px"><b>${esc(title)}</b> <span style="color:${esc(col)};font-weight:700">${esc(sign)}${esc(it.coins)} coins</span> <span style="color:var(--muted)">· ${esc(saFmtUgx(it.amountUgx))} UGX${esc(isDep?'':' after fee')}</span></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(netLabel)} · ${esc(mmPhoneText(it.phone))} · ${esc(mmDateText(it.createdAt))}${esc(isDep?'':' · Fee: '+it.feeCoins+(it.feeCoins===1?' coin':' coins'))}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;word-break:break-all">Ref: ${esc(ref)}</div>
     </div>
     <div style="text-align:right;white-space:nowrap">
-      <div style="font-size:12px;font-weight:700;color:${esc(mmStatusColor(it.status)})">${esc(mmStatusText(it.type,it.status)})</div>
-      ${esc(esc(canCheck?`<button class="btn secondary" style="padding:5px 10px;font-size:12px;margin-top:4px" onclick="checkMoneyItem('${it.type}))','${esc(esc(ref}))')">Check now</button>`:''}
+      <div style="font-size:12px;font-weight:700;color:${esc(mmStatusColor(it.status))}">${esc(mmStatusText(it.type,it.status))}</div>
+      ${esc(canCheck?`<button class="btn secondary" style="padding:5px 10px;font-size:12px;margin-top:4px" onclick="checkMoneyItem('${it.type}','${esc(ref)}')">Check now</button>`:'')}
     </div>
   </div>`;
 }
@@ -5927,24 +5927,24 @@ function transferCoins(from,to,amt){
 function lobbyHtml(){
   const open=challenges.filter(c=>c.status==='open');
   const mmActive = window.__mmGame;
-  return `<div class="app"><header><h1>StakeArena - Lobby</h1><div class="score">${esc(user.name}) | ${esc(user.balance})</div></header>
+  return `<div class="app"><header><h1>StakeArena - Lobby</h1><div class="score">${esc(user.name)} | ${esc(user.balance)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button></nav>
   <div class="card"><h3>Quick Match (Auto-Matchmaking)</h3>
-    ${esc(esc(mmActive?`<p style="color:var(--muted)">Searching for opponent... (${mmActive})), ${esc(esc(window.__mmStake})) coins)</p><button class="btn secondary" onclick="leaveMatchmaking()">Cancel</button>`:`<div class="row">
+    ${esc(mmActive?`<p style="color:var(--muted)">Searching for opponent... (${mmActive}, ${esc(window.__mmStake)} coins)</p><button class="btn secondary" onclick="leaveMatchmaking()">Cancel</button>`:`<div class="row">
     <select id="mmg"><option value="matatu">Matatu</option><option value="chess">Chess</option><option value="ludo">Ludo</option></select>
-    <input id="mms" type="number" value="50" min="${esc(user.wagerMin||10})" max="${esc(user.wagerMax||1000})" style="width:90px"/>
+    <input id="mms" type="number" value="50" min="${esc(user.wagerMin||10)}" max="${esc(user.wagerMax||1000)}" style="width:90px"/>
     <button class="btn" onclick="joinMatchmaking()">Find Match</button>
-  </div>`}
+  </div>`)}
   </div>
   <div class="card"><h3>Create challenge</h3><div class="row">
     <select id="cg"><option value="matatu">Matatu</option><option value="chess">Chess</option><option value="ludo">Ludo</option></select>
-    <input id="cs" type="number" value="50" min="${esc(user.wagerMin||10})" max="${esc(user.wagerMax||1000})" style="width:90px"/>
+    <input id="cs" type="number" value="50" min="${esc(user.wagerMin||10)}" max="${esc(user.wagerMax||1000)}" style="width:90px"/>
     <button class="btn" onclick="createChallenge()">Send request</button>
   </div></div>
   <div class="card"><h3>Open challenges</h3>
     ${open.length?open.map(c=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--muted);padding:6px 0">
-      <span>${esc(c.from}) challenges ${esc(c.game}) for ${esc(c.stake})</span>
-      ${esc(esc(c.from!==user.name?`<button class="btn" onclick="acceptChallenge('${c.id}))')">Accept</button>`:'<span style="color:var(--muted)">yours</span>'}
+      <span>${esc(c.from)} challenges ${esc(c.game)} for ${esc(c.stake)}</span>
+      ${esc(c.from!==user.name?`<button class="btn" onclick="acceptChallenge('${c.id}')">Accept</button>`:'<span style="color:var(--muted)">yours</span>')}
     </div>`).join(''):'<p style="color:var(--muted)">No open challenges.</p>'}
   </div></div>`;
 }
@@ -5982,7 +5982,7 @@ function leaveMatchmaking(){
 
 // ===== Leaderboard =====
 function leaderboardHtml(){
-  let html=`<div class="app"><header><h1>Leaderboard</h1><div class="score">${esc(user.name})</div></header>
+  let html=`<div class="app"><header><h1>Leaderboard</h1><div class="score">${esc(user.name)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button></nav>
   <div class="card"><h3>Top Players</h3>
     <div id="leaderboardList"><p style="color:var(--muted)">Loading...</p></div>
@@ -5993,8 +5993,8 @@ function leaderboardHtml(){
       const el=document.getElementById('leaderboardList');
       if(!el||!data.leaders)return;
       el.innerHTML=data.leaders.map((l,i)=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);padding:6px 0">
-        <span>${esc(i+1}). ${esc(l.avatar||'😀'}) ${esc(esc(l.username)})</span>
-        <span style="color:var(--muted)">${esc(l.wins}) wins | ${esc(l.total_balance}) coins</span>
+        <span>${esc(i+1)}. ${esc(l.avatar||'😀')} ${esc(l.username)}</span>
+        <span style="color:var(--muted)">${esc(l.wins)} wins | ${esc(l.total_balance)} coins</span>
       </div>`).join('');
     });
   },100);
@@ -6003,7 +6003,7 @@ function leaderboardHtml(){
 
 // ===== Game History =====
 function historyHtml(){
-  let html=`<div class="app"><header><h1>Game History</h1><div class="score">${esc(user.name})</div></header>
+  let html=`<div class="app"><header><h1>Game History</h1><div class="score">${esc(user.name)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button></nav>
   <div class="card"><h3>Recent Games</h3>
     <div id="historyList"><p style="color:var(--muted)">Loading...</p></div>
@@ -6015,8 +6015,8 @@ function historyHtml(){
       if(!el||!data.history)return;
       if(data.history.length===0){el.innerHTML='<p style="color:var(--muted)">No games yet.</p>';return}
       el.innerHTML=data.history.map(h=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);padding:6px 0">
-        <span>${esc(esc(h.game)}) vs ${esc(esc(h.opponent||'AI')})</span>
-        <span class="res-${esc(esc(h.result)})">${esc(esc(h.result)}) (${esc(h.stake}) coins)</span>
+        <span>${esc(h.game)} vs ${esc(h.opponent||'AI')}</span>
+        <span class="res-${esc(h.result)}">${esc(h.result)} (${esc(h.stake)} coins)</span>
       </div>`).join('');
     });
   },100);
@@ -6025,7 +6025,7 @@ function historyHtml(){
 
 // ===== Friends =====
 function friendsHtml(){
-  let html=`<div class="app"><header><h1>Friends</h1><div class="score">${esc(user.name})</div></header>
+  let html=`<div class="app"><header><h1>Friends</h1><div class="score">${esc(user.name)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button></nav>
   <div class="card"><h3>Add Friend</h3>
     <div class="row"><input id="friendName" placeholder="Username" style="flex:1"/>
@@ -6070,11 +6070,11 @@ function loadFriends(){
     el.innerHTML=data.friends.map(f=>{
       const online=onlineUsers.includes(f.username);
       const isFriend=f.status==='accepted';
-      const statusHtml=isFriend?`<span style="color:${esc(online?'#4ade80':'var(--muted)'})">${esc(online?'Online':'Offline'})</span>`:`<span style="color:var(--muted)">${esc(esc(f.status)})</span>`;
-      const btn=isFriend&&online?`<button class="btn" onclick="challengeFriend('${esc(esc(f.username}))')">Challenge</button>`:'';
+      const statusHtml=isFriend?`<span style="color:${esc(online?'#4ade80':'var(--muted)')}">${esc(online?'Online':'Offline')}</span>`:`<span style="color:var(--muted)">${esc(f.status)}</span>`;
+      const btn=isFriend&&online?`<button class="btn" onclick="challengeFriend('${esc(f.username)}')">Challenge</button>`:'';
       return `<div class="row" style="justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.08);padding:6px 0">
-        <span>${esc(f.avatar||'😀'}) ${esc(esc(f.username)}) ${esc(statusHtml})</span>
-        ${esc(btn})
+        <span>${esc(f.avatar||'😀')} ${esc(f.username)} ${esc(statusHtml)}</span>
+        ${esc(btn)}
       </div>`;
     }).join('');
   });
@@ -6082,7 +6082,7 @@ function loadFriends(){
 
 // ===== Achievements =====
 function achievementsHtml(){
-  let html=`<div class="app"><header><h1>Achievements</h1><div class="score">${esc(user.name})</div></header>
+  let html=`<div class="app"><header><h1>Achievements</h1><div class="score">${esc(user.name)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button></nav>
   <div class="card"><h3>Your Achievements</h3>
     <div id="achievementsList"><p style="color:var(--muted)">Loading...</p></div>
@@ -6093,8 +6093,8 @@ function achievementsHtml(){
       const el=document.getElementById('achievementsList');
       if(!el||!data.achievements)return;
       el.innerHTML=data.achievements.map(a=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);padding:6px 0">
-        <span>${esc(a.unlocked?'✅':'🔒'}) ${esc(esc(a.description)})</span>
-        <span style="color:var(--muted)">${esc(a.unlocked?'Unlocked':'Locked'})</span>
+        <span>${esc(a.unlocked?'✅':'🔒')} ${esc(a.description)}</span>
+        <span style="color:var(--muted)">${esc(a.unlocked?'Unlocked':'Locked')}</span>
       </div>`).join('');
     });
   },100);
@@ -6103,7 +6103,7 @@ function achievementsHtml(){
 
 // ===== Private Rooms =====
 function roomsHtml(){
-  let html=`<div class="app"><header><h1>Private Rooms</h1><div class="score">${esc(user.name})</div></header>
+  let html=`<div class="app"><header><h1>Private Rooms</h1><div class="score">${esc(user.name)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button></nav>
   <div class="card"><h3>Create Room</h3>
     <div class="row"><select id="roomGame"><option value="matatu">Matatu</option><option value="chess">Chess</option><option value="ludo">Ludo</option></select>
@@ -6154,13 +6154,13 @@ function fmtLeft(ts){
 
 // Tournaments
 function tournamentsHtml(){
-  let html=`<div class="app"><header><h1>Tournaments</h1><div class="score">${esc(esc(user.name)}) | Main: ${esc(user.mainBalance})</div></header>
+  let html=`<div class="app"><header><h1>Tournaments</h1><div class="score">${esc(user.name)} | Main: ${esc(user.mainBalance)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button><button class="btn secondary" onclick="go('challenges')">Daily Challenges</button></nav>
   <div class="card"><h3>Create tournament</h3>
     <div class="row"><input id="tName" placeholder="Tournament name" style="flex:1" maxlength="60"/>
     <select id="tGame"><option value="ludo">Ludo</option><option value="matatu">Matatu (free)</option><option value="chess">Chess (free)</option></select></div>
     <div class="row" style="margin-top:8px">
-      <input id="tFee" type="number" value="0" min="0" max="${esc(user.wagerMax||1000})" style="width:100px" placeholder="Entry fee"/>
+      <input id="tFee" type="number" value="0" min="0" max="${esc(user.wagerMax||1000)}" style="width:100px" placeholder="Entry fee"/>
       <input id="tMax" type="number" value="8" min="2" max="64" style="width:90px" placeholder="Players"/>
       <input id="tMins" type="number" value="60" min="1" style="width:120px" placeholder="Ends in (min)"/>
       <button class="btn" onclick="createTournament()">Create</button>
@@ -6187,16 +6187,16 @@ function loadTournaments(){
       const won=t.winner_id&&t.winner_id===myId&&t.status==='finished'&&t.prize_pool>0;
       const status=t.status==='refunded'?'refunded':ended&&t.status==='open'?'closed':t.status;
       return `<div style="border-bottom:1px solid rgba(255,255,255,.08);padding:10px 0">
-        <div class="row" style="justify-content:space-between"><strong>${esc(esc(t.name)})</strong><span class="badge">${esc(esc(status)})</span></div>
-        <div style="color:var(--muted);font-size:13px;margin:4px 0">${esc(esc(t.game)}) | fee ${esc(t.entry_fee}) | ${esc(t.players})/${esc(t.max_players}) players | prize ${esc(t.prize_pool}) coins | ends in ${esc(fmtLeft(t.ends_at)})</div>
-        ${esc(t.joined?`<div style="font-size:13px">Your score: ${t.my_score}) in ${esc(t.my_games_played}) games</div>`:''}
+        <div class="row" style="justify-content:space-between"><strong>${esc(t.name)}</strong><span class="badge">${esc(status)}</span></div>
+        <div style="color:var(--muted);font-size:13px;margin:4px 0">${esc(t.game)} | fee ${esc(t.entry_fee)} | ${esc(t.players)}/${esc(t.max_players)} players | prize ${esc(t.prize_pool)} coins | ends in ${esc(fmtLeft(t.ends_at))}</div>
+        ${esc(t.joined?`<div style="font-size:13px">Your score: ${t.my_score} in ${esc(t.my_games_played)} games</div>`:'')}
         <div class="row" style="margin-top:6px">
-          ${esc(esc(canJoin?`<button class="btn" onclick="joinTournament('${t.id}))')">Join${esc(esc(t.entry_fee>0?' ('+t.entry_fee+' coins)':''}))</button>`:''}
-          ${esc(notStarted?`<span style="color:var(--muted);font-size:13px">Starts later</span>`:''})
-          ${esc(esc(won?`<button class="btn" onclick="claimTournament('${t.id}))')">Claim ${esc(esc(t.prize_pool})) coins</button>`:''}
-          <button class="btn secondary" style="padding:5px 10px;font-size:12px" onclick="showTournamentEntries('${esc(esc(t.id}))')">Leaderboard</button>
+          ${canJoin?`<button class="btn" onclick="joinTournament('${t.id}')">Join${t.entry_fee>0?' ('+t.entry_fee+' coins)':''}</button>`:''}
+          ${esc(notStarted?`<span style="color:var(--muted);font-size:13px">Starts later</span>`:'')}
+          ${won?`<button class="btn" onclick="claimTournament('${t.id}')">Claim ${t.prize_pool} coins</button>`:''}
+          <button class="btn secondary" style="padding:5px 10px;font-size:12px" onclick="showTournamentEntries('${t.id}')">Leaderboard</button>
         </div>
-        <div id="tle-${esc(t.id})" style="margin-top:6px;font-size:13px"></div>
+        <div id="tle-${esc(t.id)}" style="margin-top:6px;font-size:13px"></div>
       </div>`;
     }).join('');
   }).catch(()=>{const el=document.getElementById('tournamentsList');if(el)el.innerHTML='<p style="color:var(--muted)">Could not load tournaments.</p>'});
@@ -6208,7 +6208,7 @@ function showTournamentEntries(id){
   authGet('/api/tournaments/'+id+'/entries').then(data=>{
     const entries=data.entries||[];
     if(!entries.length){el.innerHTML='<span style="color:var(--muted)">No entries yet.</span>';return}
-    el.innerHTML=entries.map((e,i)=>`<div style="padding:2px 0">${esc(esc(i+1})). ${esc(esc(esc(e.username||'?')})) — ${esc(esc(e.score})) pts in ${esc(esc(e.games_played})) games${esc(esc(data.tournament.winner_id===e.user_id?' 🏆':''}))</div>`).join('');
+    el.innerHTML=entries.map((e,i)=>`<div style="padding:2px 0">${i+1}. ${e.username||'?'} — ${e.score} pts in ${e.games_played} games${data.tournament.winner_id===e.user_id?' 🏆':''}</div>`).join('');
   }).catch(()=>{el.textContent='Could not load.'});
 }
 function createTournament(){
@@ -6239,7 +6239,7 @@ function claimTournament(id){
 
 // Daily challenges
 function challengesHtml(){
-  let html=`<div class="app"><header><h1>Daily Challenges</h1><div class="score">${esc(esc(user.name)}) | Main: ${esc(user.mainBalance})</div></header>
+  let html=`<div class="app"><header><h1>Daily Challenges</h1><div class="score">${esc(user.name)} | Main: ${esc(user.mainBalance)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button><button class="btn secondary" onclick="go('tournaments')">Tournaments</button></nav>
   <div class="card"><h3>Today's challenges</h3>
     <p style="color:var(--muted);font-size:13px">Only online games count. Solo games do not count.</p>
@@ -6262,14 +6262,14 @@ function loadChallenges(){
       const kind=c.challenge_type==='wins'?'Wins':'Games played';
       const gameLabel=c.game?c.game:'any game';
       return `<div style="border-bottom:1px solid rgba(255,255,255,.08);padding:10px 0">
-        <div class="row" style="justify-content:space-between"><strong>${esc(esc(c.title)})</strong><span class="badge">${esc(c.reward}) coins</span></div>
-        ${esc(c.description?`<div style="color:var(--muted);font-size:13px">${esc(c.description)})</div>`:''}
-        <div style="color:var(--muted);font-size:13px;margin:4px 0">${esc(kind}) in ${esc(esc(gameLabel)}): target ${esc(c.target}) | ${esc(c.expires_at?'ends in '+fmtLeft(c.expires_at):'no end time'})</div>
-        ${esc(c.joined?`<div style="font-size:13px">Progress: ${progress})/${esc(c.target})${esc(c.my_claimed?' (claimed)':''})</div>`:''}
+        <div class="row" style="justify-content:space-between"><strong>${esc(c.title)}</strong><span class="badge">${esc(c.reward)} coins</span></div>
+        ${esc(c.description?`<div style="color:var(--muted);font-size:13px">${esc(c.description)}</div>`:'')}
+        <div style="color:var(--muted);font-size:13px;margin:4px 0">${esc(kind)} in ${esc(gameLabel)}: target ${esc(c.target)} | ${esc(c.expires_at?'ends in '+fmtLeft(c.expires_at):'no end time')}</div>
+        ${esc(c.joined?`<div style="font-size:13px">Progress: ${progress}/${esc(c.target)}${esc(c.my_claimed?' (claimed)':'')}</div>`:'')}
         <div class="row" style="margin-top:6px">
-          ${esc(esc(canJoin?`<button class="btn" onclick="joinChallenge('${c.id}))')">Join</button>`:''}
-          ${esc(esc(canClaim?`<button class="btn" onclick="claimChallenge('${c.id}))')">Claim ${esc(esc(c.reward})) coins</button>`:''}
-          ${esc(c.joined&&!c.my_claimed&&!canClaim?`<span style="color:var(--muted);font-size:13px">${progress>=c.target?'Ended':'Keep playing'})</span>`:''}
+          ${canJoin?`<button class="btn" onclick="joinChallenge('${c.id}')">Join</button>`:''}
+          ${canClaim?`<button class="btn" onclick="claimChallenge('${c.id}')">Claim ${c.reward} coins</button>`:''}
+
         </div>
       </div>`;
     }).join('');
@@ -6290,7 +6290,7 @@ function claimChallenge(id){
 
 // Referral
 function referralHtml(){
-  let html=`<div class="app"><header><h1>Referral</h1><div class="score">${esc(esc(user.name)}) | Main: ${esc(user.mainBalance})</div></header>
+  let html=`<div class="app"><header><h1>Referral</h1><div class="score">${esc(user.name)} | Main: ${esc(user.mainBalance)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button></nav>
   <div class="card"><h3>Your referral code</h3>
     <div id="refStats"><p style="color:var(--muted)">Loading...</p></div>
@@ -6315,10 +6315,10 @@ function loadReferral(){
     if(!el)return;
     const code=s.code||'';
     window._refCode=code;
-    el.innerHTML=(code?`<div class="row" style="justify-content:space-between"><div><div style="color:var(--muted);font-size:13px">Share this code</div><div style="font-size:24px;font-weight:800;color:var(--accent);letter-spacing:2px">${esc(esc(esc(code)}))</div></div>
+    el.innerHTML=(code?`<div class="row" style="justify-content:space-between"><div><div style="color:var(--muted);font-size:13px">Share this code</div><div style="font-size:24px;font-weight:800;color:var(--accent);letter-spacing:2px">${esc(esc(code))}</div></div>
       <button class="btn secondary" onclick="copyReferral()">Copy code</button></div>`:'<p style="color:var(--muted)">Could not load your code.</p>')+
-      `<div style="color:var(--muted);font-size:13px;margin-top:8px">Friends joined: ${esc(s.uses||0}) | Total bonus: ${esc(s.totalBonus||0}) coins</div>`+
-      (s.unclaimedBonus>0?`<div class="row" style="margin-top:8px"><span style="font-size:14px">You have a referral bonus: ${esc(esc(s.unclaimedBonus})) coins</span><button class="btn" onclick="claimReferral()">Claim</button></div>`:'')+
+      `<div style="color:var(--muted);font-size:13px;margin-top:8px">Friends joined: ${esc(s.uses||0)} | Total bonus: ${esc(s.totalBonus||0)} coins</div>`+
+      (s.unclaimedBonus>0?`<div class="row" style="margin-top:8px"><span style="font-size:14px">You have a referral bonus: ${esc(s.unclaimedBonus)} coins</span><button class="btn" onclick="claimReferral()">Claim</button></div>`:'')+
       `<div id="refMsg" class="msg"></div>`;
   }).catch(()=>{const el=document.getElementById('refStats');if(el)el.innerHTML='<p style="color:var(--muted)">Could not load referral data.</p>'});
 }
@@ -6351,7 +6351,7 @@ function currentGameId(){
   return null;
 }
 function chatHtml(){
-  return chatLog.map(m=>m.emote?`<div style="padding:4px 0;font-size:13px;color:var(--accent2)">${esc(m.from}) ${esc(m.message})</div>`:`<div style="padding:4px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.08)"><strong style="color:var(--accent)">${esc(m.from}):</strong> ${esc(m.message})</div>`).join('');
+  return chatLog.map(m=>m.emote?`<div style="padding:4px 0;font-size:13px;color:var(--accent2)">${esc(m.from)} ${esc(m.message)}</div>`:`<div style="padding:4px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.08)"><strong style="color:var(--accent)">${esc(m.from)}:</strong> ${esc(m.message)}</div>`).join('');
 }
 function sendChat(){
   const input=document.getElementById('chatInput');
@@ -6385,7 +6385,7 @@ socket.on('chat_message',(data)=>{
   if(chatBox){
     const div=document.createElement('div');
     div.style.cssText='padding:4px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.08)';
-    div.innerHTML=`<strong style="color:var(--accent)">${esc(esc(data.from})):</strong> ${esc(esc(data.message}))`;
+    div.innerHTML=`<strong style="color:var(--accent)">${esc(data.from)}:</strong> ${esc(data.message)}`;
     chatBox.appendChild(div);
     chatBox.scrollTop=chatBox.scrollHeight;
   }
@@ -6397,7 +6397,7 @@ socket.on('emote',(data)=>{
   if(chatBox){
     const div=document.createElement('div');
     div.style.cssText='padding:4px 0;font-size:13px;color:var(--accent2)';
-    div.textContent=`${esc(data.from}) ${esc(data.emote})`;
+    div.textContent=`${esc(data.from)} ${esc(data.emote)}`;
     chatBox.appendChild(div);
     chatBox.scrollTop=chatBox.scrollHeight;
   }
@@ -6550,26 +6550,26 @@ function matatuHtml(){
   const stockCls=_sc===0?'empty':'';
   const stockNum=_sc;
   const playable=(M.turn===M.me&&!M.choosing)?M.hands[M.me].map((c,i)=>legalM(c)?i:-1).filter(i=>i>=0):[];
-  const handHtml=M.hands[M.me].map((c,i)=>{const red=c.suit==='\u2665'||c.suit==='\u2666';const play=playable.includes(i);return`<div class="mcard ${esc(esc(red?'red':''})) ${esc(esc(c.joker?'joker':''})) ${esc(esc(play?'playable':''}))" ${esc(esc(play?`onclick="humanPlayM(${i})))"`:''}><div class="rank">${esc(esc(c.rank}))</div><div class="suit">${esc(esc(c.suit}))</div></div>`}).join('');
-  const pendingBadge=M.pending>0?`<div class="badge danger">Pending: draw ${esc(M.pending})</div>`:'';
-  const turnBadge=`<div class="badge ${esc(M.turn===M.me?'warn':''})">${esc(M.turn===M.me?'Your turn':'Opponent turn'})</div>`;
+  const handHtml=M.hands[M.me].map((c,i)=>{const red=c.suit==='\u2665'||c.suit==='\u2666';const play=playable.includes(i);return`<div class="mcard ${red?'red':''} ${esc(c.joker?'joker':'')} ${esc(play?'playable':'')}" ${play?`onclick="humanPlayM(${i})"`:''}><div class="rank">${c.rank}</div><div class="suit">${esc(c.suit)}</div></div>`}).join('');
+  const pendingBadge=M.pending>0?`<div class="badge danger">Pending: draw ${esc(M.pending)}</div>`:'';
+  const turnBadge=`<div class="badge ${esc(M.turn===M.me?'warn':'')}">${esc(M.turn===M.me?'Your turn':'Opponent turn')}</div>`;
   const matatuBtn=(M.hands[M.me].length===1&&M.turn===M.me&&!M.choosing)?`<button class="btn" onclick="sayMatatuM()">Say Matatu!</button>`:'';
   const drawDisabled=!(M.turn===M.me&&!M.choosing&&M.hands[M.me].map((c,i)=>legalM(c)?i:-1).filter(i=>i>=0).length===0);
   let overlay='';
-  if(M.choosing){overlay=`<div class="overlay"><div class="modal"><h3>Choose suit</h3><div class="suit-btns">${esc(esc(SUITS.map(s=>`<button onclick="chooseSuitM('${esc(s})))')">${esc(s})</button>`).join('')}</div></div></div>`}
-  if(M.phase==='ended'){overlay=`<div class="overlay"><div class="modal"><h3>Game Over</h3><p>${esc(esc(M.message}))</p>${esc(esc(M.stake?`<p>${M.resultText}))</p>`:''}<div class="row" style="justify-content:center"><button class="btn" onclick="goBack()">← Back</button></div></div></div>`}
-  return `<div class="app"><header><h1>Matatu</h1><div class="score">${esc(user.name}) | ${esc(user.balance})</div></header>
+  if(M.choosing){overlay=`<div class="overlay"><div class="modal"><h3>Choose suit</h3><div class="suit-btns">${SUITS.map(s=>`<button onclick="chooseSuitM('${s}')">${s}</button>`).join('')}</div></div></div>`}
+  if(M.phase==='ended'){overlay=`<div class="overlay"><div class="modal"><h3>Game Over</h3><p>${esc(M.message)}</p>${M.stake?`<p>${M.resultText}</p>`:''}<div class="row" style="justify-content:center"><button class="btn" onclick="goBack()">← Back</button></div></div></div>`}
+  return `<div class="app"><header><h1>Matatu</h1><div class="score">${esc(user.name)} | ${esc(user.balance)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button></nav>
   <div class="board-m">
-  <div class="row"><div class="opp"><span>Opponent (${esc(oppCount}))</span><div class="cards-back">${esc(backs})</div></div>
-  <div class="info">${esc(turnBadge})${esc(M.mode==='online'&&M.phase==='playing'?`<div class="badge warn" id="mTurnTimer">${boardTimerText(M.turnEndsAt)})</div>`:''}${esc(pendingBadge})<div class="badge">Cutter: ${esc(M.cutterSuit})</div>${esc(M.currentSuit&&M.currentSuit!==top.suit?`<div class="badge">Suit: ${M.currentSuit})</div>`:''}</div></div>
-  <div class="center"><div class="pile"><div class="stock ${esc(esc(stockCls}))" onclick="humanDrawM()">${esc(esc(stockNum}))</div><div class="caption">Stock</div></div>
-  <div class="pile"><div class="discard ${esc(topCls}) played"><div class="rank">${esc(top.rank})</div><div class="suit">${esc(top.suit})</div></div><div class="caption">Discard</div></div></div>
-  <div class="msg">${esc(M.message})</div>
-  <div class="hand">${esc(handHtml})</div>
-  <div class="controls"><button class="btn secondary" onclick="humanDrawM()" ${esc(esc(drawDisabled?'disabled':''}))>Draw</button>${esc(esc(matatuBtn}))<button class="btn secondary" onclick="goBack()">← Back</button></div>
+  <div class="row"><div class="opp"><span>Opponent (${esc(oppCount)}</span><div class="cards-back">${esc(backs)}</div></div>
+  <div class="info">${turnBadge}${M.mode==='online'&&M.phase==='playing'?`<div class="badge warn" id="mTurnTimer">${boardTimerText(M.turnEndsAt)}</div>`:''}${pendingBadge}<div class="badge">Cutter: ${M.cutterSuit}</div>${M.currentSuit&&M.currentSuit!==top.suit?`<div class="badge">Suit: ${M.currentSuit}</div>`:''}</div></div>
+  <div class="center"><div class="pile"><div class="stock ${stockCls}" onclick="humanDrawM()">${stockNum}</div><div class="caption">Stock</div></div>
+  <div class="pile"><div class="discard ${esc(topCls)} played"><div class="rank">${esc(top.rank)}</div><div class="suit">${esc(top.suit)}</div></div><div class="caption">Discard</div></div></div>
+  <div class="msg">${esc(M.message)}</div>
+  <div class="hand">${esc(handHtml)}</div>
+  <div class="controls"><button class="btn secondary" onclick="humanDrawM()" ${drawDisabled?'disabled':''}>Draw</button>${matatuBtn}<button class="btn secondary" onclick="goBack()">← Back</button></div>
   <div class="card" style="margin-top:10px;padding:10px">
-    <div id="chatBox" style="height:100px;overflow-y:auto;margin-bottom:8px;font-size:13px">${esc(chatHtml()})</div>
+    <div id="chatBox" style="height:100px;overflow-y:auto;margin-bottom:8px;font-size:13px">${esc(chatHtml())}</div>
     <div class="row" style="gap:4px">
       <input id="chatInput" placeholder="Type message..." style="flex:1" onkeydown="if(event.key==='Enter')sendChat()"/>
       <button class="btn secondary" onclick="sendChat()" style="padding:8px 12px">Send</button>
@@ -6578,7 +6578,7 @@ function matatuHtml(){
       <button class="btn secondary" onclick="sendEmote('😎')" style="padding:8px 12px">😎</button>
     </div>
   </div>
-  </div>${esc(overlay})</div>`;
+  </div>${esc(overlay)}</div>`;
 }
 function applyCardEffectsM(card,suitChoice){
   const hadPending=M.pending>0;
@@ -6813,11 +6813,11 @@ function handleGameOverChess(p){
   saveUser();sfx(C.winner===C.meColor?'win':'lose');render();
 }
 function chessHtml(){
-  let html=`<div class="app"><header><h1>Chess</h1><div class="score">${esc(user.name}) | ${esc(user.balance})</div></header>
+  let html=`<div class="app"><header><h1>Chess</h1><div class="score">${esc(user.name)} | ${esc(user.balance)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button></nav>
-  <div class="msg">${esc(C.message})${esc(C.winner?' Game over: '+C.winner:''})${esc(C.mode==='online'&&!C.winner?` <span class="badge warn" id="cTurnTimer">${boardTimerText(C.turnEndsAt)})</span>`:''}</div>
+  <div class="msg">${esc(C.message)}${esc(C.winner?' Game over: '+C.winner:'')}${esc(C.mode==='online'&&!C.winner?` <span class="badge warn" id="cTurnTimer">${boardTimerText(C.turnEndsAt)}</span>`:'')}</div>
   <div class="card" style="margin-top:10px;padding:10px">
-    <div id="chatBox" style="height:100px;overflow-y:auto;margin-bottom:8px;font-size:13px">${esc(chatHtml()})</div>
+    <div id="chatBox" style="height:100px;overflow-y:auto;margin-bottom:8px;font-size:13px">${esc(chatHtml())}</div>
     <div class="row" style="gap:4px">
       <input id="chatInput" placeholder="Type message..." style="flex:1" onkeydown="if(event.key==='Enter')sendChat()"/>
       <button class="btn secondary" onclick="sendChat()" style="padding:8px 12px">Send</button>
@@ -6832,10 +6832,10 @@ function chessHtml(){
     const p=C.board[r][c];
     const sel=C.selected&&C.selected.r===r&&C.selected.c===c;
     const tgt=C.legalMoves.some(m=>m.r===r&&m.c===c);
-    html+=`<div class="csq ${esc(esc(light?'light':'dark'})) ${esc(esc(sel?'sel':''})) ${esc(esc(tgt?'tgt':''}))" onclick="chessClick(${esc(esc(r})),${esc(esc(c})))">${esc(esc(p?PIECE_UNICODE[p]:''}))</div>`;
+    html+=`<div class="csq ${esc(light?'light':'dark')} ${esc(sel?'sel':'')} ${esc(tgt?'tgt':'')}" onclick="chessClick(${esc(r)},${c}">${p?PIECE_UNICODE[p]:''}</div>`;
   }
   html+=`</div>`;
-  if(C.winner){html+=`<div class="modal" style="margin:10px auto">${esc(esc(C.resultText||''}))<div><button class="btn" onclick="goBack()">← Back</button></div></div>`}
+  if(C.winner){html+=`<div class="modal" style="margin:10px auto">${esc(C.resultText||'')}<div><button class="btn" onclick="goBack()">← Back</button></div></div>`}
   html+=`</div>`;
   return html;
 }
@@ -7141,19 +7141,19 @@ function ludoHtml(){
       targets[cell[1]+','+cell[0]]=m.token;
     }
   }
-  let html=`<div class="app"><header><h1>Ludo Supreme</h1><div class="score">${esc(user.name}) | ${esc(user.balance})</div></header>
+  let html=`<div class="app"><header><h1>Ludo Supreme</h1><div class="score">${esc(user.name)} | ${esc(user.balance)}</div></header>
   <nav><button class="btn secondary" onclick="goBack()">← Back</button></nav>
     <div class="ludo-hud">
-      <span>⏱ <strong id="ludoTimer">${esc(ludoFmtTime(L.timeLeft)})</strong></span>
-      <span>⏳ <strong id="ludoTurnTimer">${esc(L.turnLeft})s</strong></span>
-      ${esc(L.players===2?`<span>${LUDO_COLORS[0].charAt(0).toUpperCase()+LUDO_COLORS[0].slice(1)}): <strong id="ludScore0">${esc(ludoScore(0)})</strong></span><span style="margin-left:10px">${esc(LUDO_COLORS[1].charAt(0).toUpperCase()+LUDO_COLORS[1].slice(1)}): <strong id="ludScore1">${esc(ludoScore(1)})</strong></span>`:''}
-      ${esc(L.players===3?`<span>Red: <strong id="ludScore0">${ludoScore(0)})</strong></span><span>Green: <strong id="ludScore1">${esc(ludoScore(1)})</strong></span><span>Yellow: <strong id="ludScore2">${esc(ludoScore(2)})</strong></span>`:''}
-      ${esc(L.players===4?`<span>Red: <strong id="ludScore0">${ludoScore(0)})</strong></span><span>Green: <strong id="ludScore1">${esc(ludoScore(1)})</strong></span><span>Yellow: <strong id="ludScore2">${esc(ludoScore(2)})</strong></span><span>Blue: <strong id="ludScore3">${esc(ludoScore(3)})</strong></span>`:''}
+      <span>⏱ <strong id="ludoTimer">${esc(ludoFmtTime(L.timeLeft))}</strong></span>
+      <span>⏳ <strong id="ludoTurnTimer">${esc(L.turnLeft)}s</strong></span>
+      ${esc(L.players===2?`<span>${LUDO_COLORS[0].charAt(0).toUpperCase()+LUDO_COLORS[0].slice(1)}: <strong id="ludScore0">${esc(ludoScore(0))}</strong></span><span style="margin-left:10px">${esc(LUDO_COLORS[1].charAt(0).toUpperCase()+LUDO_COLORS[1].slice(1))}: <strong id="ludScore1">${esc(ludoScore(1))}</strong></span>`:'')}
+      ${esc(L.players===3?`<span>Red: <strong id="ludScore0">${ludoScore(0)}</strong></span><span>Green: <strong id="ludScore1">${esc(ludoScore(1))}</strong></span><span>Yellow: <strong id="ludScore2">${esc(ludoScore(2))}</strong></span>`:'')}
+      ${esc(L.players===4?`<span>Red: <strong id="ludScore0">${ludoScore(0)}</strong></span><span>Green: <strong id="ludScore1">${esc(ludoScore(1))}</strong></span><span>Yellow: <strong id="ludScore2">${esc(ludoScore(2))}</strong></span><span>Blue: <strong id="ludScore3">${esc(ludoScore(3))}</strong></span>`:'')}
     </div>
-  <div class="msg">      ${esc(L.message})        ${esc(L.winner!==null?' — '+(L.winner==='draw'?'Draw':L.winner===L.me?'You won':'You lost. AI '+L.winner+' wins with '+ludoScore(L.winner)+' pts'):''})</div>`;
+  <div class="msg">      ${esc(L.message)}        ${esc(L.winner!==null?' — '+(L.winner==='draw'?'Draw':L.winner===L.me?'You won':'You lost. AI '+L.winner+' wins with '+ludoScore(L.winner)+' pts'):'')}</div>`;
   if(L.mode==='ai'&&L.movesMade===0){
     html+=`<div class="row" style="justify-content:center;gap:6px;margin-bottom:6px">`+
-      ['superquick','quick','normal'].map(m=>`<button class="btn ${esc(esc(L.timeMode===m?'':'secondary'}))" style="padding:6px 10px" onclick="ludoSetTime('${esc(esc(m}))')">${esc(esc(LUDO_TIME_LABEL[m]}))</button>`).join('')+
+      ['superquick','quick','normal'].map(m=>`<button class="btn ${esc(L.timeMode===m?'':'secondary')}" style="padding:6px 10px" onclick="ludoSetTime('${esc(m)}')">${esc(LUDO_TIME_LABEL[m])}</button>`).join('')+
       `</div>`;
   }
   html+=`<div class="ludoboard-wrap"><div class="ludoboard">`;
@@ -7169,27 +7169,27 @@ function ludoHtml(){
         const n=toks.length;
         let dx=0,dy=0;
         if(n>1){dx=(i%2===0?-1:1)*(n>2?5:4);dy=(n>2?(i<2?-5:5):0)}
-        inner+=`<div class="ludotoken ${esc(tk.color})" style="left:50%;top:50%;transform:translate(calc(-50% + ${esc(dx})px),calc(-50% + ${esc(dy})px))">${esc(tk.t+1})</div>`;
+        inner+=`<div class="ludotoken ${esc(tk.color)}" style="left:50%;top:50%;transform:translate(calc(-50% + ${esc(dx)}px),calc(-50% + ${esc(dy)}px))">${esc(tk.t+1)}</div>`;
       });
       if(isTarget)inner+='<span class="ludo-target-dot"></span>';
-      html+=`<div class="ludocell ${esc(esc(type}))${esc(esc(isTarget?' ludo-target':''}))"${esc(esc(isTarget?` onclick="ludoMoveToken(${targets[key]})))"`:''}>${esc(esc(inner}))</div>`;
+      html+=`<div class="ludocell ${type}${isTarget?' ludo-target':''}"${isTarget?` onclick="ludoMoveToken(${targets[key]})"`:''}>${inner}</div>`;
     }
   }
   html+=`</div>`;
   for(let p=0;p<L.players;p++){
     const color=LUDO_COLORS[p];
-    html+=`<div class="ludo-yard ${esc(color})"><b>${esc(ludoScore(p)})</b><span>${esc(p===L.me?'You':'Opp'})</span></div>`;
+    html+=`<div class="ludo-yard ${esc(color)}"><b>${esc(ludoScore(p))}</b><span>${esc(p===L.me?'You':'Opp')}</span></div>`;
   }
   html+=`</div>`;
   html+=`<div class="card" style="margin-top:12px">
     <div class="row" style="justify-content:center;gap:14px;align-items:center">
-      <span style="font-size:15px">Dice: <strong style="font-size:22px;color:var(--accent)">${esc(L.dice||'-'})</strong></span>
-      <button class="btn" onclick="ludoRoll()" ${esc(esc((!myTurn||L.rolled||L.winner!==null)?'disabled':''}))>Roll</button>
+      <span style="font-size:15px">Dice: <strong style="font-size:22px;color:var(--accent)">${esc(L.dice||'-')}</strong></span>
+      <button class="btn" onclick="ludoRoll()" ${esc((!myTurn||L.rolled||L.winner!==null)?'disabled':'')}}>Roll</button>
     </div>
-    <div style="margin-top:10px;font-size:13px;color:var(--muted);text-align:center">${esc(L.winner===null?'Every box = 1 point · Home = 56 · 6, capture or home = extra turn':''})</div>
+    <div style="margin-top:10px;font-size:13px;color:var(--muted);text-align:center">${esc(L.winner===null?'Every box = 1 point · Home = 56 · 6, capture or home = extra turn':'')}</div>
   </div>`;
   html+=`<div class="card" style="margin-top:10px;padding:10px">
-    <div id="chatBox" style="height:100px;overflow-y:auto;margin-bottom:8px;font-size:13px">${esc(chatHtml()})</div>
+    <div id="chatBox" style="height:100px;overflow-y:auto;margin-bottom:8px;font-size:13px">${esc(chatHtml())}</div>
     <div class="row" style="gap:4px">
       <input id="chatInput" placeholder="Type message..." style="flex:1" onkeydown="if(event.key==='Enter')sendChat()"/>
       <button class="btn secondary" onclick="sendChat()" style="padding:8px 12px">Send</button>
@@ -7199,11 +7199,11 @@ function ludoHtml(){
     </div>
   </div>`;
   if(L.winner!==null){
-    html+=`<div class="modal" style="margin:10px auto">${esc(L.resultText||''})
+    html+=`<div class="modal" style="margin:10px auto">${esc(L.resultText||'')}
       <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
-        ${esc(Array.from({length:L.players}),(_,p)=>`<span>${esc(p===L.me?'You':'AI '+p}): <b id="ludFinal${esc(p})">${esc(ludoScore(p)})</b></span>`).join('')}
+        ${Array.from({length:L.players},(_,p)=>`<span>${esc(p===L.me?'You':'AI '+p)}: <b id="ludFinal${esc(p)}">${esc(ludoScore(p))}</b></span>`).join('')}
       </div>
-      <div style="margin-top:8px"><button class="btn" onclick="ludoRematch()">Rematch${esc(esc(L.stake>0?' ('+L.stake+' coins)':''}))</button> <button class="btn secondary" onclick="goBack()">← Back</button></div>
+      <div style="margin-top:8px"><button class="btn" onclick="ludoRematch()">Rematch${esc(L.stake>0?' ('+L.stake+' coins)':'')}</button> <button class="btn secondary" onclick="goBack()">← Back</button></div>
     </div>`;
   }
   html+=`</div>`;
